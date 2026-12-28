@@ -121,6 +121,12 @@ const SEO = ({ titleOverride, descriptionOverride, imageOverride, typeOverride }
       "@context": "https://schema.org",
       "@graph": [
         {
+          "@type": "WebSite",
+          "name": "SANADNDAHAB",
+          "url": baseUrl,
+          "inLanguage": ["en", "ar-EG"]
+        },
+        {
           "@type": "Person",
           "name": 'Sanad',
           "jobTitle": settings.jobTitle || 'Mural artist',
@@ -136,7 +142,20 @@ const SEO = ({ titleOverride, descriptionOverride, imageOverride, typeOverride }
           "image": ogImageUrl,
           "description": description,
           "serviceType": ['Custom murals', 'Street art', 'Original artwork', 'Creative art meetups'],
-          "areaServed": ["Dahab", "South Sinai", "Egypt"],
+          "areaServed": [
+            { "@type": "City", "name": "Dahab" },
+            { "@type": "City", "name": "Nuweiba" },
+            { "@type": "City", "name": "Taba" },
+            { "@type": "City", "name": "Sharm el-Sheikh" },
+            { "@type": "City", "name": "Saint Catherine" },
+            { "@type": "AdministrativeArea", "name": "South Sinai Governorate" },
+            { "@type": "City", "name": "Cairo" },
+            { "@type": "City", "name": "Alexandria" },
+            { "@type": "City", "name": "Hurghada" },
+            { "@type": "City", "name": "Luxor" },
+            { "@type": "City", "name": "Aswan" },
+            { "@type": "Country", "name": "Egypt" }
+          ],
           "address": {
             "@type": "PostalAddress",
             "addressLocality": "Dahab",
