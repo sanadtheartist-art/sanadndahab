@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useSiteSettings } from '../lib/SiteContext';
 import { useLanguage } from '../lib/LanguageContext';
 import { formatEventDate, formatPrice, getLocalizedValue } from '../lib/contentUtils';
 import { siteAssets } from '../config/siteAssets';
+import ResponsiveImage from './ResponsiveImage';
+import ShareLinkButton from './ShareLinkButton';
+import { getShareCardId } from '../lib/shareLinks';
 
 const MeetupSection = () => {
   const { settings } = useSiteSettings();
@@ -15,12 +18,21 @@ const MeetupSection = () => {
       return !Number.isNaN(endOfEventDay.getTime()) && endOfEventDay >= new Date();
     })
     .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const sharedMeetupId = new URLSearchParams(window.location.search).get('meetup');
   const whatsapp = settings?.socialLinks?.find(link => link.label?.toLowerCase().includes('whatsapp'))?.url || '';
   const fallbackImage = settings?.heroImages?.[0]
     || settings?.heroImage
     || settings?.aboutImages?.[0]
     || settings?.aboutImage
     || siteAssets.socialThumbnailPath;
+
+  useEffect(() => {
+    if (!sharedMeetupId) return undefined;
+    const timer = window.setTimeout(() => {
+      document.getElementById(getShareCardId('meetup', sharedMeetupId))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [sharedMeetupId, settings?.meetups]);
 
   return (
     <section className="meetups-section wrap" id="meetups" aria-labelledby="meetups-title">
@@ -36,6 +48,7 @@ const MeetupSection = () => {
         <div className="meetup-grid">
           {events.map((event, index) => {
             const title = getLocalizedValue(event, 'title', language);
+            const shareId = String(event.id || title || `meetup-${index}`);
             const description = getLocalizedValue(event, 'description', language);
             const location = getLocalizedValue(event, 'location', language);
             const price = Number(event.price) === 0 ? content.eventFree : formatPrice(event.price, event.currency || 'EGP', language);
@@ -44,6 +57,7 @@ const MeetupSection = () => {
 
             return (
               <article
+                id={getShareCardId('meetup', shareId)}
                 className={`meetup-card meetup-card-${index % 2}`}
                 key={event.id || `${title}-${index}`}
                 data-reveal="pop"
@@ -52,11 +66,11 @@ const MeetupSection = () => {
                 <span className="meetup-ticket-notch meetup-ticket-notch-top" aria-hidden="true" />
                 <span className="meetup-ticket-notch meetup-ticket-notch-bottom" aria-hidden="true" />
                 <div className="meetup-card-image">
-                  <img
+                  <ResponsiveImage
                     src={imageUrl}
                     alt={title}
-                    loading="lazy"
-                    decoding="async"
+                    sizes="(max-width: 800px) 100vw, 45vw"
+                    breakpoints={[320, 480, 640, 900, 1200]}
                     onError={event => {
                       const image = event.currentTarget;
                       if (image.dataset.fallbackApplied) {
@@ -84,9 +98,12 @@ const MeetupSection = () => {
                     {event.price !== '' && event.price != null && <div><dt>{content.eventPrice}</dt><dd>{price}</dd></div>}
                     {event.spots && <div><dt>{content.eventSpots}</dt><dd>{event.spots}</dd></div>}
                   </dl>
-                  <a className="button button-yellow" href={bookingUrl} target={bookingUrl.startsWith('http') ? '_blank' : undefined} rel={bookingUrl.startsWith('http') ? 'noopener noreferrer' : undefined}>
-                    {content.eventBook} <span aria-hidden="true">↗</span>
-                  </a>
+                  <div className="meetup-card-actions">
+                    <a className="button button-yellow" href={bookingUrl} target={bookingUrl.startsWith('http') ? '_blank' : undefined} rel={bookingUrl.startsWith('http') ? 'noopener noreferrer' : undefined}>
+                      {content.eventBook} <span aria-hidden="true">↗</span>
+                    </a>
+                    <ShareLinkButton type="meetup" itemId={shareId} sectionId="meetups" language={language} />
+                  </div>
                 </div>
               </article>
             );

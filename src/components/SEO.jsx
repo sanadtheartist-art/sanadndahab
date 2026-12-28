@@ -23,14 +23,15 @@ const upsertLink = (rel, href) => {
   link.href = href;
 };
 
-const SEO = () => {
+const SEO = ({ titleOverride, descriptionOverride, imageOverride, typeOverride }) => {
   const { settings, loading } = useSiteSettings();
   const { content, language } = useLanguage();
 
   useEffect(() => {
     if (loading || !settings) return;
 
-    const title = content.seoTitle;
+    const title = titleOverride || content.seoTitle;
+    const description = descriptionOverride || content.seoDescription;
     const baseUrl = (settings.canonicalUrl || window.location.origin).replace(/\/$/, '');
     const currentUrl = `${baseUrl}${window.location.pathname}`;
     document.title = title;
@@ -41,7 +42,7 @@ const SEO = () => {
       metaDesc.name = 'description';
       document.head.appendChild(metaDesc);
     }
-    metaDesc.content = content.seoDescription;
+    metaDesc.content = description;
 
     let keywordsMeta = document.querySelector('meta[name="keywords"]');
     if (!keywordsMeta) {
@@ -52,10 +53,10 @@ const SEO = () => {
     keywordsMeta.content = content.seoKeywords;
 
     upsertLink('icon', siteAssets.faviconPath);
-    const ogImageUrl = `${baseUrl}${siteAssets.socialThumbnailPath}`;
+    const ogImageUrl = imageOverride || new URL(siteAssets.socialThumbnailPath, baseUrl).toString();
     upsertMeta('property', 'og:image', ogImageUrl);
-    upsertMeta('property', 'og:image:type', 'image/jpeg');
-    upsertMeta('property', 'og:type', 'website');
+    if (!imageOverride) upsertMeta('property', 'og:image:type', 'image/jpeg');
+    upsertMeta('property', 'og:type', typeOverride || 'website');
     upsertMeta('property', 'og:site_name', 'SANADNDAHAB');
     upsertMeta('property', 'og:url', currentUrl);
     upsertMeta('property', 'og:locale', language === 'ar' ? 'ar_EG' : 'en_US');
@@ -75,7 +76,7 @@ const SEO = () => {
       ogDesc.setAttribute('property', 'og:description');
       document.head.appendChild(ogDesc);
     }
-    ogDesc.content = content.seoDescription;
+    ogDesc.content = description;
 
     let twCard = document.querySelector('meta[name="twitter:card"]');
     if (!twCard) {
@@ -99,7 +100,7 @@ const SEO = () => {
       twDesc.name = 'twitter:description';
       document.head.appendChild(twDesc);
     }
-    twDesc.content = content.seoDescription;
+    twDesc.content = description;
     upsertMeta('name', 'twitter:image', ogImageUrl);
 
     let canonical = document.querySelector('link[rel="canonical"]');
@@ -123,7 +124,7 @@ const SEO = () => {
           "@type": "Person",
           "name": 'Sanad',
           "jobTitle": settings.jobTitle || 'Mural artist',
-          "description": content.seoDescription,
+          "description": description,
           "knowsLanguage": ['en', 'ar-EG'],
           "knowsAbout": ['Mural painting', 'Street art', 'Custom wall art', 'Original paintings', 'Dahab', 'South Sinai', 'Egyptian art'],
           "sameAs": socialUrls,
@@ -133,7 +134,7 @@ const SEO = () => {
           "@type": "ProfessionalService",
           "name": settings.artistName || "SANADNDAHAB Murals",
           "image": ogImageUrl,
-          "description": content.seoDescription,
+          "description": description,
           "serviceType": ['Custom murals', 'Street art', 'Original artwork', 'Creative art meetups'],
           "areaServed": ["Dahab", "South Sinai", "Egypt"],
           "address": {
@@ -172,7 +173,7 @@ const SEO = () => {
     }
     ld.textContent = JSON.stringify(json);
 
-  }, [settings, loading, content, language]);
+  }, [settings, loading, content, language, titleOverride, descriptionOverride, imageOverride, typeOverride]);
 
   return null;
 };

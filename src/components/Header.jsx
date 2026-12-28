@@ -14,6 +14,7 @@ const Header = () => {
     { id: sectionId('works', 'works'), label: content.navWorks },
     { id: 'art-shop', label: content.navArt },
     { id: 'meetups', label: content.navMeetups },
+    ...(settings?.blogEnabled === false ? [] : [{ id: 'blog', label: content.navBlog, route: '/blog' }]),
     { id: sectionId('about', 'about'), label: content.navAbout },
     { id: sectionId('contact', 'contact'), label: content.navContact, primary: true },
   ];
@@ -39,7 +40,7 @@ const Header = () => {
             <a
               key={link.id}
               className={link.primary ? 'site-nav-link site-nav-contact' : 'site-nav-link'}
-              href={`#${link.id}`}
+              href={link.route || `/#${link.id}`}
               onClick={closeMenu}
             >
               {link.label}

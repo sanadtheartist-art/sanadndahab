@@ -7,6 +7,7 @@ import { useLanguage } from '../lib/LanguageContext';
 import { getLocalizedValue } from '../lib/contentUtils';
 import { siteAssets } from '../config/siteAssets';
 import { CelCornerMarks } from '../components/CartoonAccents';
+import ResponsiveImage from '../components/ResponsiveImage';
 
 const upgradeImageUrl = url => {
   if (!url) return '';
@@ -164,25 +165,29 @@ const ProjectDetails = () => {
     if (typeof block === 'string') {
       if (!block.trim()) return null;
       return (
-        <img
+        <ResponsiveImage
           key={index}
           className="project-media-image"
           src={upgradeImageUrl(block)}
           alt={`${title} — ${content.projectGalleryLabel}`}
-          loading={isFirst ? 'eager' : 'lazy'}
-          decoding="async"
+          lazy={!isFirst}
+          fetchPriority={isFirst ? 'high' : 'auto'}
+          sizes="(max-width: 800px) 100vw, 65vw"
+          breakpoints={[400, 640, 900, 1200, 1600]}
         />
       );
     }
     if (block?.type === 'media' && block.content?.trim()) {
       return (
-        <img
+        <ResponsiveImage
           key={index}
           className="project-media-image"
           src={upgradeImageUrl(block.content)}
           alt={`${title} — ${content.projectGalleryLabel}`}
-          loading={isFirst ? 'eager' : 'lazy'}
-          decoding="async"
+          lazy={!isFirst}
+          fetchPriority={isFirst ? 'high' : 'auto'}
+          sizes="(max-width: 800px) 100vw, 65vw"
+          breakpoints={[400, 640, 900, 1200, 1600]}
         />
       );
     }
@@ -243,7 +248,14 @@ const ProjectDetails = () => {
           {project.thumbnailUrl && (
             <figure className="project-cover">
               <CelCornerMarks />
-              <img src={upgradeImageUrl(project.thumbnailUrl)} alt={title} loading="eager" />
+              <ResponsiveImage
+                src={upgradeImageUrl(project.thumbnailUrl)}
+                alt={title}
+                lazy={false}
+                fetchPriority="high"
+                sizes="(max-width: 800px) 100vw, 45vw"
+                breakpoints={[400, 640, 900, 1200, 1600]}
+              />
               <figcaption>{content.projectCoverLabel}</figcaption>
             </figure>
           )}

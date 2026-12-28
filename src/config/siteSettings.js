@@ -132,6 +132,8 @@ export const siteSettings = {
   "artworks": [],
   "faqs": [],
   "faqEnabled": true,
+  "blogPosts": [],
+  "blogEnabled": true,
   "meetups": [],
   "supportArtistUrl": "",
   "supportMethods": [],

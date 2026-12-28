@@ -13,7 +13,7 @@ const Footer = () => {
   return (
     <footer className="site-footer">
       <div className="footer-inner wrap">
-        <a className="site-brand" href="#top">
+        <a className="site-brand" href="/#top">
           <span className="site-brand-mark" aria-hidden="true">
             <img src={siteAssets.faviconPath} alt="" />
           </span>

@@ -11,6 +11,8 @@ const createEmptyArtwork = () => ({
   description: '',
   descriptionAr: '',
   price: '',
+  originalPrice: '',
+  onSale: false,
   currency: 'EGP',
   size: '',
   imageUrl: '',
@@ -116,6 +118,10 @@ const AdminArtworks = ({ openNewSignal = 0 }) => {
   const handleSaveEditor = async event => {
     event.preventDefault();
     if (!editor) return;
+    if (editor.data.onSale && (editor.data.originalPrice === '' || Number(editor.data.originalPrice) <= Number(editor.data.price))) {
+      showToast('For a sale, the original price must be higher than the current price.', 'err');
+      return;
+    }
     setSaving(true);
     try {
       const cleaned = {
@@ -129,6 +135,8 @@ const AdminArtworks = ({ openNewSignal = 0 }) => {
         imageUrl: (editor.data.imageUrl || '').trim(),
         whatsappUrl: (editor.data.whatsappUrl || '').trim(),
         price: editor.data.price === '' ? '' : Number(editor.data.price),
+        originalPrice: editor.data.originalPrice === '' ? '' : Number(editor.data.originalPrice),
+        onSale: Boolean(editor.data.onSale),
         visible: editor.data.visible !== false,
         sold: Boolean(editor.data.sold),
       };
@@ -234,6 +242,7 @@ const AdminArtworks = ({ openNewSignal = 0 }) => {
           {filtered.map(({ item, index }) => {
             const isHidden = item.visible === false;
             const isSold = Boolean(item.sold);
+            const isOnSale = Boolean(item.onSale && Number(item.originalPrice) > Number(item.price));
             const busy = busyId === (item.id || index);
             return (
               <article className={`studio-art-card ${isHidden ? 'is-hidden' : ''}`} key={item.id || index}>
@@ -251,14 +260,18 @@ const AdminArtworks = ({ openNewSignal = 0 }) => {
                     ) : (
                       <span className="studio-badge is-live">Available</span>
                     )}
+                    {isOnSale && <span className="studio-badge is-sale">On sale</span>}
                   </div>
                 </div>
 
                 <div className="studio-art-body">
                   <div className="studio-art-row">
                     <h3>{item.title || 'Untitled painting'}</h3>
-                    <span className="studio-price">
-                      {item.price !== '' && item.price != null ? `${item.price} ${item.currency || 'EGP'}` : '—'}
+                    <span className="studio-price-wrap">
+                      {isOnSale && <s className="studio-price-original">{item.originalPrice} {item.currency || 'EGP'}</s>}
+                      <span className={isOnSale ? 'studio-price is-sale' : 'studio-price'}>
+                        {item.price !== '' && item.price != null ? `${item.price} ${item.currency || 'EGP'}` : '—'}
+                      </span>
                     </span>
                   </div>
                   {item.titleAr && <p className="studio-ar-sub" dir="rtl">{item.titleAr}</p>}
@@ -387,6 +400,30 @@ const AdminArtworks = ({ openNewSignal = 0 }) => {
                     placeholder="30 × 40 cm"
                   />
                 </label>
+              </div>
+
+              <div className="studio-grid-2">
+                <label className="content-check">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(editor.data.onSale)}
+                    onChange={e => setEditor(prev => ({ ...prev, data: { ...prev.data, onSale: e.target.checked } }))}
+                  />
+                  Show an “On sale” label
+                </label>
+                {editor.data.onSale && (
+                  <label className="field">
+                    <span>Original price (EGP) *</span>
+                    <input
+                      type="number"
+                      min={Number(editor.data.price || 0) + 1}
+                      required
+                      value={editor.data.originalPrice ?? ''}
+                      onChange={e => setEditor(prev => ({ ...prev, data: { ...prev.data, originalPrice: e.target.value } }))}
+                      placeholder="Original price before the sale"
+                    />
+                  </label>
+                )}
               </div>
 
               <div className="studio-grid-2">

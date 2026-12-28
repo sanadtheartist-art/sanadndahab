@@ -7,6 +7,7 @@ import MeetupSection from './MeetupSection';
 import ContactSection from './ContactSection';
 import FaqSection from './FaqSection';
 import SupportArtistSection from './SupportArtistSection';
+import ResponsiveImage from './ResponsiveImage';
 
 // ---------- helpers ----------
 const upgradeImageUrl = (url) => {
@@ -123,7 +124,13 @@ const CustomSection = ({ sec }) => {
       <div className={`flex gap-12 items-center ${isCenter ? 'flex-col text-center' : 'flex-col md:flex-row'}`}>
         {img && !isCenter && (
           <div className="md:w-1/2 flex-shrink-0">
-            <img src={img} alt={sec.customTitle || ''} loading="lazy" className="w-full rounded-xl object-cover shadow-2xl" />
+            <ResponsiveImage
+              src={img}
+              alt={sec.customTitle || ''}
+              className="w-full rounded-xl object-cover shadow-2xl"
+              sizes="(max-width: 800px) 100vw, 50vw"
+              breakpoints={[320, 480, 640, 900, 1200]}
+            />
           </div>
         )}
         <div className={isCenter ? 'max-w-2xl' : 'flex-1'}>
@@ -144,7 +151,13 @@ const CustomSection = ({ sec }) => {
           )}
         </div>
         {img && isCenter && (
-          <img src={img} alt={sec.customTitle || ''} loading="lazy" className="w-full max-w-lg rounded-xl object-cover shadow-2xl" />
+          <ResponsiveImage
+            src={img}
+            alt={sec.customTitle || ''}
+            className="w-full max-w-lg rounded-xl object-cover shadow-2xl"
+            sizes="(max-width: 800px) 100vw, 50vw"
+            breakpoints={[320, 480, 640, 900, 1200]}
+          />
         )}
       </div>
     </section>

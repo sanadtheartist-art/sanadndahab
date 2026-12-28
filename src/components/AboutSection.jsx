@@ -1,6 +1,7 @@
 import React from 'react';
 import { useSiteSettings } from '../lib/SiteContext';
 import { useLanguage } from '../lib/LanguageContext';
+import ResponsiveImage from './ResponsiveImage';
 
 const AboutSection = ({ sectionId = 'about' }) => {
   const { settings } = useSiteSettings();
@@ -13,11 +14,11 @@ const AboutSection = ({ sectionId = 'about' }) => {
         <span className="studio-tape studio-tape-tl" aria-hidden="true" />
         <span className="studio-tape studio-tape-br" aria-hidden="true" />
         {image ? (
-          <img
+          <ResponsiveImage
             src={image}
             alt={content.aboutImageAlt}
-            loading="lazy"
-            decoding="async"
+            sizes="(max-width: 800px) 100vw, 40vw"
+            breakpoints={[320, 480, 640, 900, 1200]}
             onError={event => { event.currentTarget.style.visibility = 'hidden'; }}
           />
         ) : (

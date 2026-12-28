@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useSiteSettings } from '../lib/SiteContext';
 import { useLanguage } from '../lib/LanguageContext';
 import { CelCornerMarks, PaintSwoosh, StarTwinkle } from './CartoonAccents';
+import ResponsiveImage from './ResponsiveImage';
 
 const Hero = () => {
   const { settings } = useSiteSettings();
@@ -99,13 +100,15 @@ const Hero = () => {
           <div className="hero-cel-frame">
             <CelCornerMarks />
             {heroImage ? (
-              <img
+              <ResponsiveImage
                 key={heroImage}
                 className="hero-photo"
                 src={heroImage}
                 alt={content.heroImageAlt}
+                sizes="(max-width: 800px) 100vw, 45vw"
+                breakpoints={[400, 640, 900, 1200, 1600]}
+                lazy={false}
                 fetchPriority={activeSlide === 0 ? 'high' : 'auto'}
-                decoding="async"
                 onError={event => { event.currentTarget.style.visibility = 'hidden'; }}
               />
             ) : (

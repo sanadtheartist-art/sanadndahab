@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { collection, getDocs, doc, deleteDoc, updateDoc, onSnapshot, query, orderBy } from 'firebase/firestore';
-import { db, auth } from '../lib/firebase';
+import { db } from '../lib/firebase';
+import { auth } from '../lib/firebase-auth';
 import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'firebase/auth';
 import AdminProjectModal from './AdminProjectModal';
 import AdminMessages from '../components/AdminMessages';
@@ -10,6 +11,7 @@ import AdminContent from '../components/AdminContent';
 import AdminArtworks from '../components/AdminArtworks';
 import AdminMeetups from '../components/AdminMeetups';
 import AdminFaq from '../components/AdminFaq';
+import AdminBlog from '../components/AdminBlog';
 import { uploadToCloudinary } from '../lib/cloudinary';
 import { siteSettings } from '../config/siteSettings';
 import '../admin.css';
@@ -36,7 +38,7 @@ const Admin = () => {
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [syncingProjects, setSyncingProjects] = useState({});
 
-  const [globalSettings, setGlobalSettings] = useState({ artworks: [], meetups: [] });
+  const [globalSettings, setGlobalSettings] = useState({ artworks: [], meetups: [], blogPosts: [] });
 
   const [currentTab, setCurrentTab] = useState('dashboard');
   const [editingProject, setEditingProject] = useState(null);
@@ -70,6 +72,7 @@ const Admin = () => {
           setGlobalSettings({
             artworks: Array.isArray(data.artworks) ? data.artworks : (siteSettings.artworks || []),
             meetups: Array.isArray(data.meetups) ? data.meetups : (siteSettings.meetups || []),
+          blogPosts: Array.isArray(data.blogPosts) ? data.blogPosts : (siteSettings.blogPosts || []),
           });
         }, (err) => {
           console.error('Failed to sync settings:', err);
@@ -270,6 +273,7 @@ const Admin = () => {
   const unreadCount = messages.filter(m => !m.read).length;
   const availableArtCount = globalSettings.artworks.filter(a => a.visible !== false && !a.sold).length;
   const upcomingMeetupCount = globalSettings.meetups.filter(m => m.visible !== false && isUpcomingMeetup(m)).length;
+  const publishedBlogCount = globalSettings.blogPosts.filter(post => post.visible !== false).length;
   const publishedProjectsCount = projects.filter(p => p.status !== 'draft').length;
 
   const filteredProjects = projects.filter(p => {
@@ -287,6 +291,7 @@ const Admin = () => {
     { id: 'portfolio', label: 'Murals', icon: '☰', badge: publishedProjectsCount || null },
     { id: 'artworks', label: 'Paintings', icon: '◈', badge: availableArtCount || null },
     { id: 'meetups', label: 'Meetups', icon: '✳', badge: upcomingMeetupCount || null },
+    { id: 'blog', label: 'Blog', icon: '✎', badge: publishedBlogCount || null },
     { id: 'faq', label: 'FAQ', icon: '?', badge: null },
     { id: 'messages', label: 'Inbox', icon: '✉', badge: unreadCount || null },
     { id: 'settings', label: 'Site Images', icon: '⚙' },
@@ -368,6 +373,11 @@ const Admin = () => {
                 <span className="studio-stat-label">Upcoming Meetups</span>
                 <span className="studio-stat-sub">Open Meetups →</span>
               </button>
+              <button type="button" className="studio-stat-card" onClick={() => setCurrentTab('blog')}>
+                <span className="studio-stat-num">{publishedBlogCount}</span>
+                <span className="studio-stat-label">Published Blog Posts</span>
+                <span className="studio-stat-sub">Open Blog →</span>
+              </button>
               <button type="button" className="studio-stat-card" onClick={() => setCurrentTab('messages')}>
                 <span className="studio-stat-num">{unreadCount}</span>
                 <span className="studio-stat-label">Unread Messages</span>
@@ -391,6 +401,10 @@ const Admin = () => {
               <button type="button" className="studio-quick-tile" onClick={() => setCurrentTab('faq')}>
                 <strong>FAQ</strong>
                 <span>Add and edit common questions for visitors</span>
+              </button>
+              <button type="button" className="studio-quick-tile" onClick={() => setCurrentTab('blog')}>
+                <strong>Blog</strong>
+                <span>Write article pages with text, photos, and YouTube videos</span>
               </button>
               <button type="button" className="studio-quick-tile" onClick={() => setCurrentTab('settings')}>
                 <strong>Site Images</strong>
@@ -497,6 +511,8 @@ const Admin = () => {
         {currentTab === 'meetups' && <AdminMeetups openNewSignal={newMeetupSignal} />}
 
         {currentTab === 'faq' && <AdminFaq />}
+
+        {currentTab === 'blog' && <AdminBlog />}
 
         {currentTab === 'messages' && (
           <div className="workspace" style={{ padding: 0 }}>

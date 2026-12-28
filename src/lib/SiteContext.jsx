@@ -116,8 +116,16 @@ export const SiteProvider = ({ children }) => {
         if (!cancelled) setLoading(false);
       }
     };
-    connect();
-    return () => { cancelled = true; unsubscribe(); };
+    const supportsIdleCallback = typeof window.requestIdleCallback === 'function';
+    const connectTask = supportsIdleCallback
+      ? window.requestIdleCallback(connect, { timeout: 1200 })
+      : window.setTimeout(connect, 350);
+    return () => {
+      cancelled = true;
+      if (supportsIdleCallback) window.cancelIdleCallback?.(connectTask);
+      else window.clearTimeout(connectTask);
+      unsubscribe();
+    };
   }, []);
 
   return (
