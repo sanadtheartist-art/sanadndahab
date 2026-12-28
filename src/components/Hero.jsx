@@ -74,8 +74,9 @@ const Hero = () => {
           <h1 id="hero-title">
             <span className="hero-title-top">{content.heroTitleTop}</span>
             <br />
-            <span className="hero-accent-word" data-text={content.heroTitleAccent}>
-              {content.heroTitleAccent}
+            <span className="hero-accent-word">
+              <span className="hero-accent-glow" aria-hidden="true">{content.heroTitleAccent}</span>
+              <span className="hero-accent-fill">{content.heroTitleAccent}</span>
               <PaintSwoosh />
             </span>
           </h1>

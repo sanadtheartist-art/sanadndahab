@@ -308,7 +308,7 @@
   -webkit-mask-image: radial-gradient(ellipse at center, #000 18%, transparent 72%);
 }
 
-/* Soft breathing ambient glow behind hero headline (opacity-only, GPU-safe) */
+/* Soft breathing ambient glow behind hero headline (closest-side = zero box edges) */
 .portfolio-site .hero-copy {
   position: relative;
   isolation: isolate;
@@ -316,13 +316,15 @@
 .portfolio-site .hero-copy::before {
   content: "";
   position: absolute;
-  inset: -40px -28px auto -36px;
-  height: 290px;
+  inset: -120px -100px -60px -120px;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 30% 48%, rgba(255, 90, 31, 0.24) 0%, transparent 56%),
-    radial-gradient(circle at 72% 38%, rgba(255, 212, 0, 0.14) 0%, transparent 48%);
+  background: radial-gradient(
+    ellipse closest-side at 42% 46%,
+    rgba(255, 90, 31, 0.18) 0%,
+    rgba(255, 212, 0, 0.06) 46%,
+    transparent 100%
+  );
   animation: hero-aura-pulse 4.8s ease-in-out infinite;
 }
 
@@ -351,6 +353,13 @@
 .portfolio-site .hero-accent-word {
   position: relative;
   display: inline-block;
+  overflow: visible;
+  animation: hero-accent-pop 0.78s 0.2s var(--ease-bounce) both;
+}
+.portfolio-site .hero-accent-fill {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
   padding-inline-end: 0.04em;
   padding-block: 0.06em;
   margin-block: -0.06em;
@@ -367,22 +376,21 @@
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  animation:
-    hero-accent-pop 0.78s 0.2s var(--ease-bounce) both,
-    hero-text-shimmer 5.2s 0.9s linear infinite;
+  animation: hero-text-shimmer 5.2s 0.9s linear infinite;
 }
-/* Breathing warm glow halo behind the accent word (GPU opacity-only pulse) */
-.portfolio-site .hero-accent-word::before {
-  content: attr(data-text);
+/* Separate letter-shaped glow layer — never inherits background-clip box */
+.portfolio-site .hero-accent-glow {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
-  color: transparent;
-  text-shadow:
-    0 0 22px rgba(255, 90, 31, 0.72),
-    0 0 48px rgba(255, 212, 0, 0.36),
-    4px 4px 0 rgba(16, 16, 18, 0.85);
+  padding-inline-end: 0.04em;
+  padding-block: 0.06em;
+  margin-block: -0.06em;
+  color: #ff5a1f;
+  opacity: 0.55;
+  filter: blur(18px);
+  user-select: none;
   animation: hero-glow-breathe 3.4s ease-in-out infinite;
 }
 .portfolio-site .hero-ink-swoosh {
@@ -1135,8 +1143,8 @@
   100% { background-position: -20% 50%; }
 }
 @keyframes hero-glow-breathe {
-  0%, 100% { opacity: 0.62; }
-  50% { opacity: 1; }
+  0%, 100% { opacity: 0.32; }
+  50% { opacity: 0.62; }
 }
 @keyframes hero-aura-pulse {
   0%, 100% { opacity: 0.7; transform: scale(1); }
@@ -1196,7 +1204,8 @@
   }
   .portfolio-site .hero-copy::before,
   .portfolio-site .hero-accent-word,
-  .portfolio-site .hero-accent-word::before,
+  .portfolio-site .hero-accent-fill,
+  .portfolio-site .hero-accent-glow,
   .portfolio-site .hero-title-top,
   .portfolio-site .hero-cel-frame,
   .portfolio-site .hero-sticker-top,
