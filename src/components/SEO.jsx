@@ -1,6 +1,27 @@
 import React, { useEffect } from 'react';
 import { useSiteSettings } from '../lib/SiteContext';
 import { useLanguage } from '../lib/LanguageContext';
+import { siteAssets } from '../config/siteAssets';
+
+const upsertMeta = (attribute, key, value) => {
+  let meta = document.querySelector(`meta[${attribute}="${key}"]`);
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.setAttribute(attribute, key);
+    document.head.appendChild(meta);
+  }
+  meta.content = value;
+};
+
+const upsertLink = (rel, href) => {
+  let link = document.querySelector(`link[rel="${rel}"]`);
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = rel;
+    document.head.appendChild(link);
+  }
+  link.href = href;
+};
 
 const SEO = () => {
   const { settings, loading } = useSiteSettings();
@@ -10,6 +31,8 @@ const SEO = () => {
     if (loading || !settings) return;
 
     const title = content.seoTitle;
+    const baseUrl = (settings.canonicalUrl || window.location.origin).replace(/\/$/, '');
+    const currentUrl = `${baseUrl}${window.location.pathname}`;
     document.title = title;
 
     let metaDesc = document.querySelector('meta[name="description"]');
@@ -28,49 +51,13 @@ const SEO = () => {
     }
     keywordsMeta.content = content.seoKeywords;
 
-    if (settings.faviconUrl) {
-      let icon = document.querySelector('link[rel="icon"]');
-      if (!icon) {
-        icon = document.createElement('link');
-        icon.rel = 'icon';
-        document.head.appendChild(icon);
-      }
-      
-      let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
-      if (!appleIcon) {
-        appleIcon = document.createElement('link');
-        appleIcon.rel = 'apple-touch-icon';
-        document.head.appendChild(appleIcon);
-      }
-
-      // upgrade URL
-      let fv = settings.faviconUrl;
-      if (/googleusercontent\.com|ggpht\.com/i.test(fv)) {
-        fv = fv.replace(/=s\d+[^&]*/gi, '').replace(/=w\d+[^&]*/gi, '') + '=s128';
-      }
-      icon.href = fv;
-      
-      let appleFv = settings.faviconUrl;
-      if (/googleusercontent\.com|ggpht\.com/i.test(appleFv)) {
-        appleFv = appleFv.replace(/=s\d+[^&]*/gi, '').replace(/=w\d+[^&]*/gi, '') + '=s180';
-      }
-      appleIcon.href = appleFv;
-    }
-
-    if (settings.ogImage) {
-      let ogImage = document.querySelector('meta[property="og:image"]');
-      if (!ogImage) {
-        ogImage = document.createElement('meta');
-        ogImage.setAttribute('property', 'og:image');
-        document.head.appendChild(ogImage);
-      }
-      
-      let ogv = settings.ogImage;
-      if (/googleusercontent\.com|ggpht\.com/i.test(ogv)) {
-        ogv = ogv.replace(/=s\d+[^&]*/gi, '').replace(/=w\d+[^&]*/gi, '') + '=s1200';
-      }
-      ogImage.content = ogv;
-    }
+    upsertLink('icon', siteAssets.faviconPath);
+    const ogImageUrl = `${baseUrl}${siteAssets.socialThumbnailPath}`;
+    upsertMeta('property', 'og:image', ogImageUrl);
+    upsertMeta('property', 'og:type', 'website');
+    upsertMeta('property', 'og:site_name', 'SANADNDAHAB');
+    upsertMeta('property', 'og:url', currentUrl);
+    upsertMeta('property', 'og:locale', language === 'ar' ? 'ar_EG' : 'en_US');
 
     let ogTitle = document.querySelector('meta[property="og:title"]');
     if (!ogTitle) {
@@ -94,7 +81,7 @@ const SEO = () => {
       twCard.name = 'twitter:card';
       document.head.appendChild(twCard);
     }
-    twCard.content = settings.ogImage ? 'summary_large_image' : 'summary';
+    twCard.content = 'summary_large_image';
 
     let twTitle = document.querySelector('meta[name="twitter:title"]');
     if (!twTitle) {
@@ -111,21 +98,17 @@ const SEO = () => {
       document.head.appendChild(twDesc);
     }
     twDesc.content = content.seoDescription;
+    upsertMeta('name', 'twitter:image', ogImageUrl);
 
-    if (settings.canonicalUrl) {
-      let canonical = document.querySelector('link[rel="canonical"]');
-      if (!canonical) {
-        canonical = document.createElement('link');
-        canonical.rel = 'canonical';
-        document.head.appendChild(canonical);
-      }
-      const baseUrl = settings.canonicalUrl.replace(/\/$/, ''); // Remove trailing slash
-      canonical.href = `${baseUrl}${window.location.pathname}`;
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
     }
+    canonical.href = currentUrl;
 
     let ld = document.getElementById('site-json-ld');
-    const baseUrl = settings.canonicalUrl ? settings.canonicalUrl.replace(/\/$/, '') : window.location.origin;
-    const currentUrl = `${baseUrl}${window.location.pathname}`;
     const whatsappUrl = settings.socialLinks?.find(link => link.label?.toLowerCase().includes('whatsapp'))?.url || '';
     const phone = whatsappUrl.match(/wa\.me\/(\d+)/i)?.[1];
     const json = {
@@ -141,7 +124,7 @@ const SEO = () => {
         {
           "@type": "LocalBusiness",
           "name": settings.artistName || "SANADNDAHAB Murals",
-          "image": settings.ogImage || `${baseUrl}/favicon.svg`,
+          "image": ogImageUrl,
           "description": content.seoDescription,
           "address": {
             "@type": "PostalAddress",

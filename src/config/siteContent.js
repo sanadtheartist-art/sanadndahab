@@ -1,8 +1,8 @@
 export const siteContent = {
   en: {
-    seoTitle: 'Sanad | Mural Artist in Dahab, Egypt',
-    seoDescription: 'Explore custom murals, street art, and original artwork by Sanad, a mural artist based in Dahab, South Sinai, Egypt.',
-    seoKeywords: 'Dahab mural artist, murals in Egypt, Sinai street art, Egyptian artist, custom wall painting',
+    seoTitle: 'Sanad | Mural Artist & Street Art in Dahab, Egypt',
+    seoDescription: 'Commission a custom mural or explore original art by Sanad, a mural and street artist based in Dahab, South Sinai, Egypt.',
+    seoKeywords: 'Dahab mural artist, custom murals Egypt, street art Dahab, mural painting South Sinai, Egyptian artist, original art Dahab',
     languageName: 'English',
     switchLanguage: 'العربية',
     mainNavigation: 'Main navigation',
@@ -96,9 +96,9 @@ export const siteContent = {
     loading: 'Loading',
   },
   ar: {
-    seoTitle: 'سند | فنان جداريات في دهب، مصر',
-    seoDescription: 'اكتشف جداريات وفن شارع ولوحات أصلية من سند، فنان جداريات مقيم في دهب، جنوب سينا، مصر.',
-    seoKeywords: 'فنان جداريات دهب، جداريات مصر، فن الشارع سينا، فنان مصري، رسم على الحائط',
+    seoTitle: 'سند | فنان جداريات وفن شارع في دهب، مصر',
+    seoDescription: 'اطلب جدارية مخصوصة أو اكتشف لوحات أصلية من سند، فنان جداريات وفن شارع مقيم في دهب، جنوب سينا، مصر.',
+    seoKeywords: 'فنان جداريات دهب، جداريات مخصصة في مصر، فن شارع دهب، رسم جداري جنوب سينا، فنان مصري، لوحات أصلية دهب',
     languageName: 'العربية',
     switchLanguage: 'English',
     mainNavigation: 'القائمة الرئيسية',

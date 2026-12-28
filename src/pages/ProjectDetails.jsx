@@ -5,6 +5,7 @@ import { db } from '../lib/firebase';
 import { useSiteSettings } from '../lib/SiteContext';
 import { useLanguage } from '../lib/LanguageContext';
 import { getLocalizedValue } from '../lib/contentUtils';
+import { siteAssets } from '../config/siteAssets';
 
 const upgradeImageUrl = url => {
   if (!url) return '';
@@ -71,7 +72,8 @@ const ProjectDetails = () => {
       .replace(/<[^>]*>/g, '')
       .slice(0, 300);
     const pageTitle = `${title} | ${settings?.artistName || 'Sanad'}`;
-    const shareImage = project.thumbnailUrl || settings?.ogImage || '';
+    const siteUrl = (settings?.canonicalUrl || window.location.origin).replace(/\/$/, '');
+    const shareImage = project.thumbnailUrl || `${siteUrl}${siteAssets.socialThumbnailPath}`;
     document.title = pageTitle;
 
     const setMeta = (selector, attribute, value, metaContent) => {
@@ -86,8 +88,9 @@ const ProjectDetails = () => {
     setMeta('meta[name="description"]', 'name', 'description', description);
     setMeta('meta[property="og:title"]', 'property', 'og:title', pageTitle);
     setMeta('meta[property="og:description"]', 'property', 'og:description', description);
-    if (shareImage) setMeta('meta[property="og:image"]', 'property', 'og:image', shareImage);
-    setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', shareImage ? 'summary_large_image' : 'summary');
+    setMeta('meta[property="og:image"]', 'property', 'og:image', shareImage);
+    setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image');
+    setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', shareImage);
     setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', pageTitle);
     setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);
 
@@ -100,7 +103,7 @@ const ProjectDetails = () => {
       }
       canonical.href = `${settings.canonicalUrl.replace(/\/$/, '')}${window.location.pathname}`;
     }
-  }, [project, language, content.seoDescription, settings?.artistName, settings?.ogImage, settings?.canonicalUrl]);
+  }, [project, language, content.seoDescription, settings?.artistName, settings?.canonicalUrl]);
 
   if (loading) {
     return (

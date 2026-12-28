@@ -19,7 +19,6 @@ const Hero = () => {
     ? Math.min(configuredInterval, 30) * 1000
     : 7000;
   const [activeSlide, setActiveSlide] = useState(0);
-  const [autoPaused, setAutoPaused] = useState(false);
   const portfolioId = settings?.pageSections?.find(section => section.type === 'works')?.id || 'works';
   const heroImage = heroImages[activeSlide % Math.max(heroImages.length, 1)];
 
@@ -28,16 +27,12 @@ const Hero = () => {
   }, [heroImageKey]);
 
   useEffect(() => {
-    if (
-      heroImageCount < 2
-      || autoPaused
-      || (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    ) return undefined;
+    if (heroImageCount < 2) return undefined;
     const timer = window.setInterval(() => {
       setActiveSlide(current => (current + 1) % heroImageCount);
     }, slideInterval);
     return () => window.clearInterval(timer);
-  }, [heroImageCount, heroImageKey, slideInterval, autoPaused]);
+  }, [heroImageCount, heroImageKey, slideInterval]);
 
   const changeSlide = direction => {
     setActiveSlide(current => (current + direction + heroImages.length) % heroImages.length);
@@ -60,8 +55,6 @@ const Hero = () => {
           className="hero-visual"
           role={heroImages.length > 1 ? 'group' : undefined}
           aria-label={heroImages.length > 1 ? content.heroSlideshowLabel : undefined}
-          onMouseEnter={() => setAutoPaused(true)}
-          onMouseLeave={() => setAutoPaused(false)}
         >
           <div className="hero-art-backdrop" aria-hidden="true" />
           {heroImage ? (

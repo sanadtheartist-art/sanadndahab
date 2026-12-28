@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://sanadndahab.com/sitemap.xml
