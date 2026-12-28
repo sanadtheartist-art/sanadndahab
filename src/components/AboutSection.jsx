@@ -9,7 +9,9 @@ const AboutSection = ({ sectionId = 'about' }) => {
 
   return (
     <section className="about-section wrap" id={sectionId} aria-labelledby="about-title">
-      <div className="about-image-wrap">
+      <div className="about-image-wrap" data-reveal="pop">
+        <span className="studio-tape studio-tape-tl" aria-hidden="true" />
+        <span className="studio-tape studio-tape-br" aria-hidden="true" />
         {image ? (
           <img
             src={image}
@@ -22,7 +24,7 @@ const AboutSection = ({ sectionId = 'about' }) => {
         )}
         <span className="about-image-label">{content.location}</span>
       </div>
-      <div className="about-copy">
+      <div className="about-copy" data-reveal="true" style={{ '--reveal-delay': '100ms' }}>
         <p className="eyebrow">{content.aboutLabel}</p>
         <h2 id="about-title">{content.aboutTitle}</h2>
         <p className="about-lead">{content.aboutLead}</p>

@@ -3,6 +3,7 @@ import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useSiteSettings } from '../lib/SiteContext';
 import { useLanguage } from '../lib/LanguageContext';
+import { StarTwinkle } from './CartoonAccents';
 
 const ContactSection = ({ sectionId = 'contact' }) => {
   const { settings } = useSiteSettings();
@@ -39,9 +40,12 @@ const ContactSection = ({ sectionId = 'contact' }) => {
   return (
     <section className="contact-section" id={sectionId} aria-labelledby="contact-title">
       <div className="contact-inner wrap">
-        <div className="contact-copy">
+        <div className="contact-copy" data-reveal="true">
           <p className="eyebrow">{content.contactLabel}</p>
-          <h2 id="contact-title">{content.contactTitle}</h2>
+          <h2 id="contact-title">
+            {content.contactTitle}
+            <StarTwinkle className="contact-star-doodle" color="var(--yellow)" size={32} />
+          </h2>
           <p>{content.contactText}</p>
           {whatsapp && (
             <a className="button button-yellow" href={whatsapp.url} target="_blank" rel="noopener noreferrer">
@@ -61,7 +65,7 @@ const ContactSection = ({ sectionId = 'contact' }) => {
             </div>
           )}
         </div>
-        <form className="contact-form" onSubmit={handleSubmit}>
+        <form className="contact-form" onSubmit={handleSubmit} data-reveal="tilt-right" style={{ '--reveal-delay': '100ms' }}>
           <h3>{content.messageLabel}</h3>
           <label>
             <span>{content.name}</span>

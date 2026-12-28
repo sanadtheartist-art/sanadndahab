@@ -77,7 +77,7 @@ const PortfolioGallery = ({ sectionId = 'works' }) => {
 
   return (
     <section className="works-section wrap" id={sectionId} aria-labelledby="works-title">
-      <div className="section-heading">
+      <div className="section-heading" data-reveal="true">
         <div>
           <p className="eyebrow">{content.worksLabel}</p>
           <h2 id="works-title">{content.worksTitle}</h2>
@@ -110,12 +110,19 @@ const PortfolioGallery = ({ sectionId = 'works' }) => {
         <div className="mural-grid" style={{ '--columns': columnsCount }}>
           {groupedProjects.map((group, groupIndex) => (
             <div className="mural-column" key={groupIndex}>
-              {group.map(project => {
+              {group.map((project, itemIndex) => {
                 const title = getLocalizedValue(project, 'title', language);
                 const location = getLocalizedValue(project, 'location', language);
                 const category = getLocalizedValue(project, 'category', language);
+                const delayMs = Math.min((groupIndex + itemIndex) * 55, 280);
                 return (
-                  <Link className="mural-card" key={project.id} to={`/project/${project.id}`}>
+                  <Link
+                    className="mural-card"
+                    key={project.id}
+                    to={`/project/${project.id}`}
+                    data-reveal={(groupIndex + itemIndex) % 2 === 0 ? 'pop' : 'tilt-right'}
+                    style={{ '--reveal-delay': `${delayMs}ms` }}
+                  >
                     <div className="mural-image-wrap">
                       <img
                         src={getThumb(project.thumbnailUrl)}
@@ -125,6 +132,9 @@ const PortfolioGallery = ({ sectionId = 'works' }) => {
                         onError={event => { event.currentTarget.style.visibility = 'hidden'; }}
                       />
                       {project.featured && <span className="mural-featured">{content.featured} ✳</span>}
+                      <span className="mural-card-stamp" aria-hidden="true">
+                        {language === 'ar' ? 'شوف ↗' : 'VIEW ↗'}
+                      </span>
                     </div>
                     <div className="mural-card-copy">
                       <h3>{title || content.navWorks}</h3>

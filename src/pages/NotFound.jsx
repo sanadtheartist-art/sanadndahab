@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../lib/LanguageContext';
+import { ShockedStar } from '../components/CartoonAccents';
 
 const NotFound = () => {
   const { content, language } = useLanguage();
@@ -15,13 +16,16 @@ const NotFound = () => {
         <span className="not-found-index">ERROR / 404</span>
       </header>
       <main className="not-found-content">
-        <p className="eyebrow">{content.pageNotFound}</p>
-        <div className="not-found-number" aria-hidden="true">404</div>
-        <h1>{content.pageNotFound}</h1>
-        <p className="not-found-message">{content.pageNotFoundText}</p>
-        <Link className="button button-orange" to="/">
-          {content.returnHome}<span aria-hidden="true">↗</span>
-        </Link>
+        <div className="not-found-card">
+          <ShockedStar />
+          <p className="eyebrow">{content.pageNotFound}</p>
+          <div className="not-found-number" aria-hidden="true">404</div>
+          <h1>{content.pageNotFound}</h1>
+          <p className="not-found-message">{content.pageNotFoundText}</p>
+          <Link className="button button-orange" to="/">
+            {content.returnHome}<span aria-hidden="true">↗</span>
+          </Link>
+        </div>
       </main>
       <footer className="not-found-footer">{content.footerTagline}</footer>
     </div>

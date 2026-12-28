@@ -66,6 +66,7 @@ const Header = () => {
           <span />
         </button>
       </nav>
+      <div className="scroll-reel-bar" aria-hidden="true" />
     </header>
   );
 };

@@ -12,7 +12,11 @@ const LoadingScreen = () => {
       aria-live="polite"
       aria-busy="true"
     >
-      <span className="loading-mark" aria-hidden="true">✳</span>
+      <div className="loading-iris" aria-hidden="true">
+        <span className="loading-iris-ring" />
+        <span className="loading-iris-cross" />
+        <span className="loading-mark">✳</span>
+      </div>
       <span className="loading-progress" aria-hidden="true"><span /></span>
       <p className="loading-label">{content.loading}</p>
     </div>

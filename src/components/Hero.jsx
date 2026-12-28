@@ -1,10 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSiteSettings } from '../lib/SiteContext';
 import { useLanguage } from '../lib/LanguageContext';
+import { CelCornerMarks, PaintSwoosh, SprayBuddy, StarTwinkle } from './CartoonAccents';
 
 const Hero = () => {
   const { settings } = useSiteSettings();
   const { content } = useLanguage();
+  const visualRef = useRef(null);
+  const parallaxRaf = useRef(0);
   const configuredHeroImages = Array.isArray(settings?.heroImages)
     ? settings.heroImages.filter(image => typeof image === 'string' && image.trim())
     : [];
@@ -38,12 +41,44 @@ const Hero = () => {
     setActiveSlide(current => (current + direction + heroImages.length) % heroImages.length);
   };
 
+  const handleVisualMove = event => {
+    const el = visualRef.current;
+    if (!el || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = el.getBoundingClientRect();
+    const px = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+    const py = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+    if (parallaxRaf.current) window.cancelAnimationFrame(parallaxRaf.current);
+    parallaxRaf.current = window.requestAnimationFrame(() => {
+      el.style.setProperty('--px', Math.max(-1, Math.min(1, px)).toFixed(3));
+      el.style.setProperty('--py', Math.max(-1, Math.min(1, py)).toFixed(3));
+    });
+  };
+
+  const handleVisualLeave = () => {
+    const el = visualRef.current;
+    if (!el) return;
+    if (parallaxRaf.current) window.cancelAnimationFrame(parallaxRaf.current);
+    el.style.setProperty('--px', '0');
+    el.style.setProperty('--py', '0');
+  };
+
+  useEffect(() => () => {
+    if (parallaxRaf.current) window.cancelAnimationFrame(parallaxRaf.current);
+  }, []);
+
   return (
     <>
       <section className="hero-section wrap" id="top" aria-labelledby="hero-title">
         <div className="hero-copy">
           <p className="eyebrow">{content.heroEyebrow}</p>
-          <h1 id="hero-title">{content.heroTitleTop}<br /><span>{content.heroTitleAccent}</span></h1>
+          <h1 id="hero-title">
+            {content.heroTitleTop}
+            <br />
+            <span className="hero-accent-word">
+              {content.heroTitleAccent}
+              <PaintSwoosh />
+            </span>
+          </h1>
           <p className="hero-description">{content.heroSubtitle}</p>
           <div className="hero-actions">
             <a className="button button-orange" href={`#${portfolioId}`}>{content.heroWorks}<span aria-hidden="true">↘</span></a>
@@ -52,25 +87,34 @@ const Hero = () => {
           <p className="hero-location"><span aria-hidden="true">✳</span> {content.location}</p>
         </div>
         <div
+          ref={visualRef}
           className="hero-visual"
           role={heroImages.length > 1 ? 'group' : undefined}
           aria-label={heroImages.length > 1 ? content.heroSlideshowLabel : undefined}
+          onPointerMove={handleVisualMove}
+          onPointerLeave={handleVisualLeave}
         >
           <div className="hero-art-backdrop" aria-hidden="true" />
-          {heroImage ? (
-            <img
-              key={heroImage}
-              className="hero-photo"
-              src={heroImage}
-              alt={content.heroImageAlt}
-              fetchPriority={activeSlide === 0 ? 'high' : 'auto'}
-              onError={event => { event.currentTarget.style.visibility = 'hidden'; }}
-            />
-          ) : (
-            <div className="hero-photo hero-photo-empty" aria-hidden="true">
-              <span>✳</span><strong>DAHAB<br />ON THE WALL</strong>
-            </div>
-          )}
+          <div className="hero-cel-frame">
+            <CelCornerMarks />
+            {heroImage ? (
+              <img
+                key={heroImage}
+                className="hero-photo"
+                src={heroImage}
+                alt={content.heroImageAlt}
+                fetchPriority={activeSlide === 0 ? 'high' : 'auto'}
+                onError={event => { event.currentTarget.style.visibility = 'hidden'; }}
+              />
+            ) : (
+              <div className="hero-photo hero-photo-empty" aria-hidden="true">
+                <span>✳</span><strong>DAHAB<br />ON THE WALL</strong>
+              </div>
+            )}
+          </div>
+          <SprayBuddy />
+          <StarTwinkle className="hero-star-a delay-1" color="var(--cyan)" size={24} />
+          <StarTwinkle className="hero-star-b delay-2" color="var(--yellow)" size={28} />
           <span className="hero-sticker hero-sticker-top" aria-hidden="true">
             <span className="hero-sticker-copy" dir="ltr">ART<br />FROM<br />SINAI ✳</span>
           </span>

@@ -13,7 +13,7 @@ const ArtShopSection = () => {
 
   return (
     <section className="shop-section wrap" id="art-shop" aria-labelledby="shop-title">
-      <div className="section-heading">
+      <div className="section-heading" data-reveal="true">
         <div>
           <p className="eyebrow">{content.shopLabel}</p>
           <h2 id="shop-title">{content.shopTitle}</h2>
@@ -31,7 +31,12 @@ const ArtShopSection = () => {
             const sold = artwork.sold === true;
 
             return (
-              <article className={`artwork-card artwork-card-${index % 3}`} key={artwork.id || `${title}-${index}`}>
+              <article
+                className={`artwork-card artwork-card-${index % 3}`}
+                key={artwork.id || `${title}-${index}`}
+                data-reveal={index % 2 === 0 ? 'pop' : 'tilt-right'}
+                style={{ '--reveal-delay': `${Math.min((index % 3) * 70, 240)}ms` }}
+              >
                 <div className="artwork-image">
                   {artwork.imageUrl && (
                     <img src={artwork.imageUrl} alt={title} loading="lazy" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />
@@ -61,7 +66,7 @@ const ArtShopSection = () => {
       )}
 
       {settings?.supportArtistUrl && (
-        <aside className="support-card">
+        <aside className="support-card" data-reveal="pop">
           <div>
             <h3>{content.supportTitle}</h3>
             <p>{content.supportText}</p>

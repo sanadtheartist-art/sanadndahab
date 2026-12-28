@@ -6,6 +6,7 @@ import { useSiteSettings } from '../lib/SiteContext';
 import { useLanguage } from '../lib/LanguageContext';
 import { getLocalizedValue } from '../lib/contentUtils';
 import { siteAssets } from '../config/siteAssets';
+import { CelCornerMarks } from '../components/CartoonAccents';
 
 const upgradeImageUrl = url => {
   if (!url) return '';
@@ -216,6 +217,7 @@ const ProjectDetails = () => {
           </div>
           {project.thumbnailUrl && (
             <figure className="project-cover">
+              <CelCornerMarks />
               <img src={upgradeImageUrl(project.thumbnailUrl)} alt={title} loading="eager" />
               <figcaption>{content.projectCoverLabel}</figcaption>
             </figure>

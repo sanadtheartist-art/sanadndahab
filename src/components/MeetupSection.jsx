@@ -24,7 +24,7 @@ const MeetupSection = () => {
 
   return (
     <section className="meetups-section wrap" id="meetups" aria-labelledby="meetups-title">
-      <div className="section-heading">
+      <div className="section-heading" data-reveal="true">
         <div>
           <p className="eyebrow">{content.meetupLabel}</p>
           <h2 id="meetups-title">{content.meetupTitle}</h2>
@@ -43,7 +43,14 @@ const MeetupSection = () => {
             const imageUrl = event.imageUrl || fallbackImage;
 
             return (
-              <article className={`meetup-card meetup-card-${index % 2}`} key={event.id || `${title}-${index}`}>
+              <article
+                className={`meetup-card meetup-card-${index % 2}`}
+                key={event.id || `${title}-${index}`}
+                data-reveal="pop"
+                style={{ '--reveal-delay': `${Math.min(index * 80, 240)}ms` }}
+              >
+                <span className="meetup-ticket-notch meetup-ticket-notch-top" aria-hidden="true" />
+                <span className="meetup-ticket-notch meetup-ticket-notch-bottom" aria-hidden="true" />
                 <div className="meetup-card-image">
                   <img
                     src={imageUrl}
