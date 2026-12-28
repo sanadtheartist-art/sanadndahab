@@ -1,4 +1,4 @@
 export const siteAssets = {
-  faviconPath: '/favicon.svg',
-  socialThumbnailPath: '/assets/og-preview.png',
+  faviconPath: '/favicon.svg?v=2',
+  socialThumbnailPath: '/assets/site-thumbnail.jpeg',
 };

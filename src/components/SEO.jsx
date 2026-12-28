@@ -54,6 +54,7 @@ const SEO = () => {
     upsertLink('icon', siteAssets.faviconPath);
     const ogImageUrl = `${baseUrl}${siteAssets.socialThumbnailPath}`;
     upsertMeta('property', 'og:image', ogImageUrl);
+    upsertMeta('property', 'og:image:type', 'image/jpeg');
     upsertMeta('property', 'og:type', 'website');
     upsertMeta('property', 'og:site_name', 'SANADNDAHAB');
     upsertMeta('property', 'og:url', currentUrl);
