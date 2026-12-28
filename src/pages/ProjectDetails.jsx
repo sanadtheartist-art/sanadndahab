@@ -8,6 +8,7 @@ import { getLocalizedValue } from '../lib/contentUtils';
 import { siteAssets } from '../config/siteAssets';
 import { CelCornerMarks } from '../components/CartoonAccents';
 import ResponsiveImage from '../components/ResponsiveImage';
+import ShareLinkButton from '../components/ShareLinkButton';
 
 const upgradeImageUrl = url => {
   if (!url) return '';
@@ -244,6 +245,7 @@ const ProjectDetails = () => {
             <h1 className="project-title">{title}</h1>
             {metaLine && <p className="project-meta">{metaLine}</p>}
             {description && <p className="project-description">{description}</p>}
+            <ShareLinkButton type="project" itemId={id} language={language} />
           </div>
           {project.thumbnailUrl && (
             <figure className="project-cover">

@@ -2,7 +2,7 @@ import React from 'react';
 import { useLanguage } from '../lib/LanguageContext';
 
 const FaqSection = ({ settings }) => {
-  const { language } = useLanguage();
+  const { language, content } = useLanguage();
   const items = (Array.isArray(settings?.faqs) ? settings.faqs : [])
     .filter(item => item?.visible !== false)
     .filter(item => (item.question || item.questionAr) && (item.answer || item.answerAr));
@@ -19,12 +19,10 @@ const FaqSection = ({ settings }) => {
     <section className="faq-section wrap" id="faq" aria-labelledby="faq-title">
       <div className="section-heading" data-reveal="true">
         <div>
-          <p className="eyebrow">{isArabic ? 'قبل ما تسأل' : 'Good to know'}</p>
-          <h2 id="faq-title">{isArabic ? 'أسئلة شائعة' : 'Frequently asked questions'}</h2>
+          <p className="eyebrow">{content.faqLabel}</p>
+          <h2 id="faq-title">{content.faqTitle}</h2>
         </div>
-        <p className="section-intro">
-          {isArabic ? 'تفاصيل سريعة عن الجداريات واللوحات والتعاون.' : 'A few quick answers about murals, artwork, and working together.'}
-        </p>
+        <p className="section-intro">{content.faqIntro}</p>
       </div>
       <div className="faq-list">
         {items.map((item, index) => (

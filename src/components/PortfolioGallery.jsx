@@ -20,7 +20,7 @@ function useColumns() {
   const [columns, setColumns] = useState(3);
 
   useEffect(() => {
-    const update = () => setColumns(window.innerWidth < 540 ? 1 : window.innerWidth < 900 ? 2 : 3);
+    const update = () => setColumns(window.innerWidth < 900 ? 2 : 3);
     update();
     window.addEventListener('resize', update, { passive: true });
     return () => window.removeEventListener('resize', update);

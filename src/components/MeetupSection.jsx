@@ -6,6 +6,7 @@ import { siteAssets } from '../config/siteAssets';
 import ResponsiveImage from './ResponsiveImage';
 import ShareLinkButton from './ShareLinkButton';
 import { getShareCardId } from '../lib/shareLinks';
+import { Link } from 'react-router-dom';
 
 const MeetupSection = () => {
   const { settings } = useSiteSettings();
@@ -48,7 +49,8 @@ const MeetupSection = () => {
         <div className="meetup-grid">
           {events.map((event, index) => {
             const title = getLocalizedValue(event, 'title', language);
-            const shareId = String(event.id || title || `meetup-${index}`);
+            const shareId = String(event.id || event.title || event.titleAr || `meetup-${index}`);
+            const detailsUrl = `/meetup/${encodeURIComponent(shareId)}`;
             const description = getLocalizedValue(event, 'description', language);
             const location = getLocalizedValue(event, 'location', language);
             const price = Number(event.price) === 0 ? content.eventFree : formatPrice(event.price, event.currency || 'EGP', language);
@@ -66,21 +68,23 @@ const MeetupSection = () => {
                 <span className="meetup-ticket-notch meetup-ticket-notch-top" aria-hidden="true" />
                 <span className="meetup-ticket-notch meetup-ticket-notch-bottom" aria-hidden="true" />
                 <div className="meetup-card-image">
-                  <ResponsiveImage
-                    src={imageUrl}
-                    alt={title}
-                    sizes="(max-width: 800px) 100vw, 45vw"
-                    breakpoints={[320, 480, 640, 900, 1200]}
-                    onError={event => {
-                      const image = event.currentTarget;
-                      if (image.dataset.fallbackApplied) {
-                        image.style.display = 'none';
-                        return;
-                      }
-                      image.dataset.fallbackApplied = 'true';
-                      image.src = fallbackImage;
-                    }}
-                  />
+                  <Link to={detailsUrl} aria-label={`${content.eventDetails}: ${title}`}>
+                    <ResponsiveImage
+                      src={imageUrl}
+                      alt={title}
+                      sizes="(max-width: 800px) 100vw, 45vw"
+                      breakpoints={[320, 480, 640, 900, 1200]}
+                      onError={event => {
+                        const image = event.currentTarget;
+                        if (image.dataset.fallbackApplied) {
+                          image.style.display = 'none';
+                          return;
+                        }
+                        image.dataset.fallbackApplied = 'true';
+                        image.src = fallbackImage;
+                      }}
+                    />
+                  </Link>
                   <span className="meetup-date-tag">
                     {event.date ? formatEventDate(event.date, language) : content.nextMeetup}
                   </span>
@@ -90,7 +94,7 @@ const MeetupSection = () => {
                     <span className="meetup-mark" aria-hidden="true">✳</span>
                     <span className="meetup-kicker">{content.nextMeetup}</span>
                   </div>
-                  <h3>{title}</h3>
+                  <h3><Link to={detailsUrl}>{title}</Link></h3>
                   <p className="meetup-description">{description}</p>
                   <dl className="meetup-details">
                     {event.time && <div><dt>{content.eventTime}</dt><dd>{event.time}</dd></div>}
@@ -99,6 +103,9 @@ const MeetupSection = () => {
                     {event.spots && <div><dt>{content.eventSpots}</dt><dd>{event.spots}</dd></div>}
                   </dl>
                   <div className="meetup-card-actions">
+                    <Link className="text-link" to={detailsUrl}>
+                      {content.eventDetails} <span aria-hidden="true">↗</span>
+                    </Link>
                     <a className="button button-yellow" href={bookingUrl} target={bookingUrl.startsWith('http') ? '_blank' : undefined} rel={bookingUrl.startsWith('http') ? 'noopener noreferrer' : undefined}>
                       {content.eventBook} <span aria-hidden="true">↗</span>
                     </a>

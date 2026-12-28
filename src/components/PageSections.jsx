@@ -1,5 +1,7 @@
 import React, { Fragment, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useSiteSettings } from '../lib/SiteContext';
+import { useLanguage } from '../lib/LanguageContext';
 import AboutSection from './AboutSection';
 import PortfolioGallery from './PortfolioGallery';
 import ArtShopSection from './ArtShopSection';
@@ -164,8 +166,37 @@ const CustomSection = ({ sec }) => {
   );
 };
 
+const SectionClickTarget = ({ sectionId, label, children }) => {
+  const navigate = useNavigate();
+  const { language } = useLanguage();
+  const openSection = () => navigate(`/section/${encodeURIComponent(sectionId)}`);
+  const handleClick = event => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (event.defaultPrevented || target?.closest('a, button, input, textarea, select, summary, [role="button"], [role="link"], .custom-code-host')) return;
+    openSection();
+  };
+  const handleKeyDown = event => {
+    if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+    event.preventDefault();
+    openSection();
+  };
+
+  return (
+    <div
+      className="section-click-target"
+      role="group"
+      tabIndex={0}
+      aria-label={language === 'ar' ? `افتح قسم ${label}` : `Open section: ${label}`}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
+    >
+      {children}
+    </div>
+  );
+};
+
 // ---------- Main dynamic renderer ----------
-function getPageSections(d) {
+export function getPageSections(d) {
   if (d.pageSections && d.pageSections.length) {
     return [...d.pageSections]
       .map((s, i) => ({ ...s, order: s.order ?? i }))
@@ -179,57 +210,103 @@ function getPageSections(d) {
   ];
 }
 
-const PageSections = () => {
+const renderConfiguredSection = (sec, settings) => {
+  switch (sec.type) {
+    case 'about':
+      return <AboutSection sectionId={sec.id} />;
+    case 'works':
+      return <PortfolioGallery sectionId={sec.id} />;
+    case 'contact':
+      return <ContactSection sectionId={sec.id} />;
+    case 'stats':
+      return settings.showStats !== false && settings.stats?.length
+        ? <StatsSection settings={settings} sec={sec} />
+        : null;
+    case 'custom':
+      return <CustomSection sec={sec} />;
+    default:
+      return null;
+  }
+};
+
+const hasSupportOptions = settings => (
+  (Array.isArray(settings?.supportMethods) && settings.supportMethods.some(method => method?.enabled !== false && method?.label && method?.destination))
+  || Boolean(settings?.supportArtistUrl)
+);
+
+const hasVisibleFaqs = settings => (
+  settings?.faqEnabled !== false
+  && Array.isArray(settings?.faqs)
+  && settings.faqs.some(item => item?.visible !== false && (item.question || item.questionAr) && (item.answer || item.answerAr))
+);
+
+const PageSections = ({ onlySectionId }) => {
   const { settings } = useSiteSettings();
+  const { content: siteContent } = useLanguage();
   if (!settings) return null;
 
   const sections = getPageSections(settings).filter(s => s.enabled !== false);
+  if (onlySectionId) {
+    const configuredSection = sections.find(section => section.id === onlySectionId);
+    if (configuredSection) return renderConfiguredSection(configuredSection, settings);
+    if (onlySectionId === 'art-shop') return <ArtShopSection />;
+    if (onlySectionId === 'meetups') return <MeetupSection />;
+    if (onlySectionId === 'faq') return hasVisibleFaqs(settings) ? <FaqSection settings={settings} /> : null;
+    if (onlySectionId === 'support-artist') return hasSupportOptions(settings) ? <SupportArtistSection sectionId={onlySectionId} settings={settings} /> : null;
+    return null;
+  }
+
   let additionsRendered = false;
   let supportRendered = false;
 
   return (
     <>
       {sections.map((sec) => {
-        let content;
-        switch (sec.type) {
-          case 'about':
-            content = <AboutSection sectionId={sec.id} />;
-            break;
-          case 'works':
-            content = <PortfolioGallery sectionId={sec.id} />;
-            break;
-          case 'contact':
-            content = <ContactSection sectionId={sec.id} />;
-            break;
-          case 'stats':
-            content = settings.showStats !== false
-              ? <StatsSection key={sec.id} settings={settings} sec={sec} />
-              : null;
-            break;
-          case 'custom':
-            content = <CustomSection sec={sec} />;
-            break;
-          default:
-            content = null;
-        }
+        const sectionContent = renderConfiguredSection(sec, settings);
         const newSections = sec.type === 'works' && !additionsRendered
-          ? <><ArtShopSection /><MeetupSection /><FaqSection settings={settings} /></>
+          ? (
+            <>
+              <SectionClickTarget sectionId="art-shop" label={siteContent.navArt}><ArtShopSection /></SectionClickTarget>
+              <SectionClickTarget sectionId="meetups" label={siteContent.navMeetups}><MeetupSection /></SectionClickTarget>
+              {hasVisibleFaqs(settings) && <SectionClickTarget sectionId="faq" label={siteContent.faqTitle}><FaqSection settings={settings} /></SectionClickTarget>}
+            </>
+          )
           : null;
-        const supportSection = sec.type === 'about' && !supportRendered
-          ? <SupportArtistSection settings={settings} />
+        const supportSection = sec.type === 'about' && !supportRendered && hasSupportOptions(settings)
+          ? <SectionClickTarget sectionId="support-artist" label={siteContent.supportTitle}><SupportArtistSection sectionId="support-artist" settings={settings} /></SectionClickTarget>
           : null;
         if (newSections) additionsRendered = true;
         if (supportSection) supportRendered = true;
         return (
           <Fragment key={sec.id}>
-            {content}
+            {sectionContent && (
+              <SectionClickTarget
+                sectionId={sec.id}
+                label={sec.customTitle || sec.customLabel || ({
+                  about: siteContent.navAbout,
+                  works: siteContent.navWorks,
+                  contact: siteContent.navContact,
+                  stats: siteContent.navAbout,
+                }[sec.type] || sec.id)}
+              >
+                {sectionContent}
+              </SectionClickTarget>
+            )}
             {newSections}
             {supportSection}
           </Fragment>
         );
       })}
-      {!additionsRendered && <><ArtShopSection /><MeetupSection /><FaqSection settings={settings} /></>}
-      {!supportRendered && <SupportArtistSection settings={settings} />}
+      {!additionsRendered && (
+        <>
+          <SectionClickTarget sectionId="art-shop" label={siteContent.navArt}><ArtShopSection /></SectionClickTarget>
+          <SectionClickTarget sectionId="meetups" label={siteContent.navMeetups}><MeetupSection /></SectionClickTarget>
+          {hasVisibleFaqs(settings) && <SectionClickTarget sectionId="faq" label={siteContent.faqTitle}><FaqSection settings={settings} /></SectionClickTarget>}
+        </>
+      )}
+      {!supportRendered && hasSupportOptions(settings) && (
+        <SectionClickTarget sectionId="support-artist" label={siteContent.supportTitle}><SupportArtistSection sectionId="support-artist" settings={settings} /></SectionClickTarget>
+      )}
     </>
   );
 };

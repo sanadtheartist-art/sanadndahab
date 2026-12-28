@@ -5,6 +5,7 @@ import { formatPrice, getLocalizedValue, withWhatsAppMessage } from '../lib/cont
 import ResponsiveImage from './ResponsiveImage';
 import ShareLinkButton from './ShareLinkButton';
 import { getShareCardId } from '../lib/shareLinks';
+import { Link } from 'react-router-dom';
 
 const ArtShopSection = () => {
   const { settings } = useSiteSettings();
@@ -37,7 +38,8 @@ const ArtShopSection = () => {
         <div className="artwork-grid">
           {artworks.map((artwork, index) => {
             const title = getLocalizedValue(artwork, 'title', language);
-            const shareId = String(artwork.id || title || `artwork-${index}`);
+            const shareId = String(artwork.id || artwork.title || artwork.titleAr || `artwork-${index}`);
+            const detailsUrl = `/artwork/${encodeURIComponent(shareId)}`;
             const description = getLocalizedValue(artwork, 'description', language);
             const message = language === 'ar' ? `أهلاً سند، عايز أعرف تفاصيل ${title}.` : `Hi Sanad, I'd like to ask about ${title}.`;
             const contactUrl = withWhatsAppMessage(artwork.whatsappUrl || whatsapp, message);
@@ -54,13 +56,15 @@ const ArtShopSection = () => {
               >
                 <div className="artwork-image">
                   {artwork.imageUrl && (
-                    <ResponsiveImage
-                      src={artwork.imageUrl}
-                      alt={title}
-                      sizes="(max-width: 540px) 100vw, (max-width: 800px) 50vw, 33vw"
-                      breakpoints={[320, 480, 640, 900, 1200]}
-                      onError={event => { event.currentTarget.style.visibility = 'hidden'; }}
-                    />
+                    <Link to={detailsUrl} aria-label={`${content.viewDetails}: ${title}`}>
+                      <ResponsiveImage
+                        src={artwork.imageUrl}
+                        alt={title}
+                        sizes="(max-width: 540px) 100vw, (max-width: 800px) 50vw, 33vw"
+                        breakpoints={[320, 480, 640, 900, 1200]}
+                        onError={event => { event.currentTarget.style.visibility = 'hidden'; }}
+                      />
+                    </Link>
                   )}
                   {!artwork.imageUrl && <span className="artwork-no-image" aria-hidden="true">✳</span>}
                   <span className={sold ? 'artwork-status sold' : onSale ? 'artwork-status sale' : 'artwork-status'}>
@@ -69,7 +73,7 @@ const ArtShopSection = () => {
                 </div>
                 <div className="artwork-details">
                   <div className="artwork-title-row">
-                    <h3>{title}</h3>
+                    <h3><Link to={detailsUrl}>{title}</Link></h3>
                     <span className="artwork-price-wrap">
                       {onSale && <s className="artwork-price-original">{formatPrice(artwork.originalPrice, artwork.currency || 'EGP', language)}</s>}
                       <span className={onSale ? 'artwork-price is-sale' : 'artwork-price'}>{formatPrice(artwork.price, artwork.currency || 'EGP', language)}</span>
@@ -78,6 +82,9 @@ const ArtShopSection = () => {
                   <p>{description}</p>
                   {artwork.size && <p className="artwork-size">{content.pieceSize}: {artwork.size}</p>}
                   <div className="artwork-actions">
+                    <Link className="text-link" to={detailsUrl}>
+                      {content.viewDetails} <span aria-hidden="true">↗</span>
+                    </Link>
                     {contactUrl && !sold && (
                       <a className="text-link" href={contactUrl} target="_blank" rel="noopener noreferrer">
                         {content.pieceDetails} <span aria-hidden="true">↗</span>

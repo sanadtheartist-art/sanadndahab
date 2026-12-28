@@ -1,6 +1,20 @@
 export const getShareCardId = (type, itemId) => `${type}-${encodeURIComponent(String(itemId || ''))}`;
 
 export const getShareUrl = (type, itemId, sectionId) => {
+  const routeByType = {
+    artwork: 'artwork',
+    meetup: 'meetup',
+    project: 'project',
+    blog: 'blog',
+    'blog-index': 'blog',
+    section: 'section',
+  };
+  const route = routeByType[type];
+  if (route) {
+    const path = type === 'blog-index' ? '/blog' : `/${route}/${encodeURIComponent(String(itemId || ''))}`;
+    return new URL(path, window.location.origin).toString();
+  }
+
   const url = new URL('/', window.location.origin);
   url.searchParams.set(type, String(itemId || ''));
   url.hash = sectionId;

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useSiteSettings } from '../lib/SiteContext';
 import { useLanguage } from '../lib/LanguageContext';
 import { siteAssets } from '../config/siteAssets';
@@ -6,7 +7,9 @@ import { siteAssets } from '../config/siteAssets';
 const Header = () => {
   const { settings } = useSiteSettings();
   const { language, content, toggleLanguage } = useLanguage();
+  const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const isSectionPage = pathname.startsWith('/section/');
 
   const sections = settings?.pageSections || [];
   const sectionId = (type, fallback) => sections.find(section => section.type === type)?.id || fallback;
@@ -35,12 +38,12 @@ const Header = () => {
           </span>
           <span>{settings?.artistName || 'SANAD'}</span>
         </a>
-        <div className={`site-nav-links ${menuOpen ? 'is-open' : ''}`}>
+        <div id="site-nav-links" className={`site-nav-links ${menuOpen ? 'is-open' : ''}`}>
           {links.map(link => (
             <a
               key={link.id}
               className={link.primary ? 'site-nav-link site-nav-contact' : 'site-nav-link'}
-              href={link.route || `/#${link.id}`}
+              href={link.route || (isSectionPage ? `/section/${encodeURIComponent(link.id)}` : `/#${link.id}`)}
               onClick={closeMenu}
             >
               {link.label}
@@ -60,6 +63,7 @@ const Header = () => {
           className="menu-toggle"
           onClick={() => setMenuOpen(open => !open)}
           aria-expanded={menuOpen}
+          aria-controls="site-nav-links"
           aria-label={menuOpen ? content.closeMenu : content.openMenu}
         >
           <span />

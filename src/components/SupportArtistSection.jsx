@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../lib/LanguageContext';
 
-const SupportArtistSection = ({ settings }) => {
+const SupportArtistSection = ({ settings, sectionId = 'support-artist' }) => {
   const { language, content } = useLanguage();
   const [copiedMethod, setCopiedMethod] = useState('');
   const supportMethods = (Array.isArray(settings?.supportMethods) ? settings.supportMethods : [])
@@ -27,7 +27,7 @@ const SupportArtistSection = ({ settings }) => {
   };
 
   return (
-    <section className="support-section wrap" aria-label={content.supportTitle}>
+    <section className="support-section wrap" id={sectionId} aria-label={content.supportTitle}>
       <aside className="support-card" data-reveal="pop">
         <div className="support-card-copy">
           <h2>{content.supportTitle}</h2>

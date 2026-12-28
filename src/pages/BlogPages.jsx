@@ -8,6 +8,7 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
 import ResponsiveImage from '../components/ResponsiveImage';
+import ShareLinkButton from '../components/ShareLinkButton';
 
 const getVisiblePosts = settings => (Array.isArray(settings?.blogPosts) ? settings.blogPosts : [])
   .filter(post => post.visible !== false)
@@ -31,6 +32,7 @@ const BlogIndexPage = () => {
           <p className="eyebrow">{language === 'ar' ? 'دفتر الفنان' : 'ARTIST JOURNAL'}</p>
           <h1>{title}</h1>
           <p>{description}</p>
+          <ShareLinkButton type="blog-index" language={language} />
         </header>
         {loading ? (
           <p className="empty-state">{language === 'ar' ? 'جار تحميل الحكايات…' : 'Loading stories…'}</p>
@@ -60,6 +62,7 @@ const BlogIndexPage = () => {
                     <Link className="button button-orange" to={`/blog/${getBlogSlug(post)}`}>
                       {language === 'ar' ? 'اقرأ الحكاية' : 'Read story'} <span aria-hidden="true">↗</span>
                     </Link>
+                    <ShareLinkButton type="blog" itemId={getBlogSlug(post)} language={language} />
                   </div>
                 </article>
               );
@@ -165,6 +168,7 @@ const BlogPostPage = () => {
             <p className="eyebrow">{language === 'ar' ? 'من دفتر الفنان' : 'FROM THE ARTIST JOURNAL'}</p>
             <h1>{title}</h1>
             {description && <p className="blog-article-excerpt">{description}</p>}
+            <ShareLinkButton type="blog" itemId={getBlogSlug(post)} language={language} />
           </header>
           {post.coverImageUrl && (
             <figure className="blog-article-cover">
