@@ -1,7 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React, { Fragment, useEffect, useRef } from 'react';
 import { useSiteSettings } from '../lib/SiteContext';
 import AboutSection from './AboutSection';
 import PortfolioGallery from './PortfolioGallery';
+import ArtShopSection from './ArtShopSection';
+import MeetupSection from './MeetupSection';
 import ContactSection from './ContactSection';
 
 // ---------- helpers ----------
@@ -167,27 +169,45 @@ const PageSections = () => {
   if (loading || !settings) return null;
 
   const sections = getPageSections(settings).filter(s => s.enabled !== false);
+  let additionsRendered = false;
 
   return (
     <>
       {sections.map((sec) => {
+        let content;
         switch (sec.type) {
           case 'about':
-            return <AboutSection key={sec.id} sectionId={sec.id} />;
+            content = <AboutSection sectionId={sec.id} />;
+            break;
           case 'works':
-            return <PortfolioGallery key={sec.id} sectionId={sec.id} settings={settings} />;
+            content = <PortfolioGallery sectionId={sec.id} />;
+            break;
           case 'contact':
-            return <ContactSection key={sec.id} sectionId={sec.id} />;
+            content = <ContactSection sectionId={sec.id} />;
+            break;
           case 'stats':
-            return settings.showStats !== false
+            content = settings.showStats !== false
               ? <StatsSection key={sec.id} settings={settings} sec={sec} />
               : null;
+            break;
           case 'custom':
-            return <CustomSection key={sec.id} sec={sec} />;
+            content = <CustomSection sec={sec} />;
+            break;
           default:
-            return null;
+            content = null;
         }
+        const newSections = sec.type === 'works' && !additionsRendered
+          ? <><ArtShopSection /><MeetupSection /></>
+          : null;
+        if (newSections) additionsRendered = true;
+        return (
+          <Fragment key={sec.id}>
+            {content}
+            {newSections}
+          </Fragment>
+        );
       })}
+      {!additionsRendered && <><ArtShopSection /><MeetupSection /></>}
     </>
   );
 };

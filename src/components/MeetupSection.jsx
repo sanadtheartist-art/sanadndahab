@@ -1,0 +1,69 @@
+import React from 'react';
+import { useSiteSettings } from '../lib/SiteContext';
+import { useLanguage } from '../lib/LanguageContext';
+import { formatEventDate, formatPrice, getLocalizedValue } from '../lib/contentUtils';
+
+const MeetupSection = () => {
+  const { settings } = useSiteSettings();
+  const { language, content } = useLanguage();
+  const events = (settings?.meetups || [])
+    .filter(event => {
+      if (event.visible === false || event.status === 'draft') return false;
+      if (!event.date) return true;
+      const endOfEventDay = new Date(`${event.date}T23:59:59`);
+      return !Number.isNaN(endOfEventDay.getTime()) && endOfEventDay >= new Date();
+    })
+    .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const whatsapp = settings?.socialLinks?.find(link => link.label?.toLowerCase().includes('whatsapp'))?.url || '';
+
+  return (
+    <section className="meetups-section wrap" id="meetups" aria-labelledby="meetups-title">
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">{content.meetupLabel}</p>
+          <h2 id="meetups-title">{content.meetupTitle}</h2>
+        </div>
+        <p className="section-intro">{content.meetupIntro}</p>
+      </div>
+
+      {events.length ? (
+        <div className="meetup-grid">
+          {events.map((event, index) => {
+            const title = getLocalizedValue(event, 'title', language);
+            const description = getLocalizedValue(event, 'description', language);
+            const location = getLocalizedValue(event, 'location', language);
+            const price = Number(event.price) === 0 ? content.eventFree : formatPrice(event.price, event.currency || 'EGP', language);
+            const bookingUrl = event.bookingUrl || whatsapp || '#contact';
+
+            return (
+              <article className={`meetup-card meetup-card-${index % 2}`} key={event.id || `${title}-${index}`}>
+                <div className="meetup-card-heading">
+                  <span className="meetup-mark" aria-hidden="true">✳</span>
+                  <span className="meetup-kicker">{content.nextMeetup}</span>
+                </div>
+                <h3>{title}</h3>
+                <p className="meetup-description">{description}</p>
+                <dl className="meetup-details">
+                  {event.date && <div><dt>{content.eventDate}</dt><dd>{formatEventDate(event.date, language)}</dd></div>}
+                  {event.time && <div><dt>{content.eventTime}</dt><dd>{event.time}</dd></div>}
+                  {location && <div><dt>{content.eventPlace}</dt><dd>{location}</dd></div>}
+                  {event.price !== '' && event.price != null && <div><dt>{content.eventPrice}</dt><dd>{price}</dd></div>}
+                  {event.spots && <div><dt>{content.eventSpots}</dt><dd>{event.spots}</dd></div>}
+                </dl>
+                <a className="button button-ink" href={bookingUrl} target={bookingUrl.startsWith('http') ? '_blank' : undefined} rel={bookingUrl.startsWith('http') ? 'noopener noreferrer' : undefined}>
+                  {content.eventBook} <span aria-hidden="true">↗</span>
+                </a>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="empty-state">{content.meetupEmpty}</p>
+      )}
+      <span className="section-index" aria-hidden="true">03 / IN PERSON</span>
+      <span className="section-spark" aria-hidden="true">✳</span>
+    </section>
+  );
+};
+
+export default MeetupSection;

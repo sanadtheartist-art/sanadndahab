@@ -7,12 +7,16 @@ const AdminProjectModal = ({ project, onClose, onSave }) => {
   const [uploading, setUploading] = useState(false);
   const [formData, setFormData] = useState({
     title: '',
+    titleAr: '',
     category: '',
+    categoryAr: '',
     location: '',
+    locationAr: '',
     year: '',
     client: '',
     dimensions: '',
     description: '',
+    descriptionAr: '',
     status: 'published',
     featured: false,
     thumbnailUrl: '',
@@ -23,12 +27,16 @@ const AdminProjectModal = ({ project, onClose, onSave }) => {
     if (project) {
       setFormData({
         title: project.title || '',
+        titleAr: project.titleAr || '',
         category: project.category || '',
+        categoryAr: project.categoryAr || '',
         location: project.location || '',
+        locationAr: project.locationAr || '',
         year: project.year || '',
         client: project.client || '',
         dimensions: project.dimensions || '',
         description: project.description || '',
+        descriptionAr: project.descriptionAr || '',
         status: project.status || 'published',
         featured: !!project.featured,
         thumbnailUrl: project.thumbnailUrl || '',
@@ -51,7 +59,7 @@ const AdminProjectModal = ({ project, onClose, onSave }) => {
   const addMediaBlock = () => {
     setFormData(prev => ({
       ...prev,
-      mediaUrls: [...prev.mediaUrls, { type: 'media', content: '' }]
+      mediaUrls: [...prev.mediaUrls, { type: 'media', content: '', contentAr: '' }]
     }));
   };
 
@@ -238,8 +246,20 @@ const AdminProjectModal = ({ project, onClose, onSave }) => {
               <input type="text" name="category" value={formData.category} onChange={handleChange} />
             </div>
             <div className="field">
+              <label>Title (Egyptian Arabic)</label>
+              <input type="text" name="titleAr" value={formData.titleAr} onChange={handleChange} dir="rtl" />
+            </div>
+            <div className="field">
+              <label>Category (Egyptian Arabic)</label>
+              <input type="text" name="categoryAr" value={formData.categoryAr} onChange={handleChange} dir="rtl" />
+            </div>
+            <div className="field">
               <label>Location</label>
               <input type="text" name="location" value={formData.location} onChange={handleChange} />
+            </div>
+            <div className="field">
+              <label>Location (Egyptian Arabic)</label>
+              <input type="text" name="locationAr" value={formData.locationAr} onChange={handleChange} dir="rtl" />
             </div>
             <div className="field">
               <label>Year</label>
@@ -258,6 +278,10 @@ const AdminProjectModal = ({ project, onClose, onSave }) => {
           <div className="field">
             <label>Description</label>
             <textarea name="description" value={formData.description} onChange={handleChange} rows="4"></textarea>
+          </div>
+          <div className="field">
+            <label>Description (Egyptian Arabic)</label>
+            <textarea name="descriptionAr" value={formData.descriptionAr} onChange={handleChange} rows="4" dir="rtl"></textarea>
           </div>
 
           <div className="field">
@@ -327,13 +351,25 @@ const AdminProjectModal = ({ project, onClose, onSave }) => {
                       <button type="button" className="btn btn-outline" onClick={() => handleSyncToCloudinary('content', idx)} disabled={uploading || !block.content} style={{padding:'12px 14px'}}>Sync to Cloudinary</button>
                     </div>
                   ) : (
-                    <textarea 
-                      value={block.content} 
-                      onChange={(e) => handleMediaChange(idx, 'content', e.target.value)}
-                      placeholder="Enter content..."
-                      style={{flex:1, minHeight:'42px'}}
-                      rows={3}
-                    />
+                    <div style={{flex:1, display:'grid', gridTemplateColumns:'1fr 1fr', gap:'8px'}}>
+                      <textarea
+                        value={block.content}
+                        onChange={(e) => handleMediaChange(idx, 'content', e.target.value)}
+                        placeholder="Text (English)..."
+                        style={{minHeight:'42px'}}
+                        rows={3}
+                      />
+                      {block.type === 'text' && (
+                        <textarea
+                          value={block.contentAr || ''}
+                          onChange={(e) => handleMediaChange(idx, 'contentAr', e.target.value)}
+                          placeholder="النص (مصري)..."
+                          style={{minHeight:'42px'}}
+                          rows={3}
+                          dir="rtl"
+                        />
+                      )}
+                    </div>
                   )}
                   <button type="button" onClick={() => removeMediaBlock(idx)} className="btn-icon" style={{alignSelf:'flex-start'}}>✕</button>
                 </div>

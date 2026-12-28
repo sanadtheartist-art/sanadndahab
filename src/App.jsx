@@ -5,28 +5,28 @@ import Home from './pages/Home';
 import Admin from './pages/Admin';
 import NotFound from './pages/NotFound';
 import ProjectDetails from './pages/ProjectDetails';
-import SEO from './components/SEO';
+import { LanguageProvider, useLanguage } from './lib/LanguageContext';
 
 // Inner component to consume useSiteSettings context
 const AppContent = () => {
   const { loading } = useSiteSettings();
+  const { content, language } = useLanguage();
 
   // Premium Global Loading State
   if (loading) {
     return (
-      <div className="fixed inset-0 bg-background flex flex-col items-center justify-center z-[9999] text-white">
+      <div className="fixed inset-0 flex flex-col items-center justify-center z-[9999]" style={{ background: '#f5efdf', color: '#171718' }} dir={language === 'ar' ? 'rtl' : 'ltr'}>
         <div className="relative flex items-center justify-center w-24 h-24 mb-6">
-          <div className="absolute inset-0 border-2 border-white/10 rounded-full"></div>
-          <div className="absolute inset-0 border-2 border-accent rounded-full border-t-transparent animate-spin"></div>
+          <div className="absolute inset-0 border-2 rounded-full" style={{ borderColor: '#17171822' }}></div>
+          <div className="absolute inset-0 border-2 rounded-full border-t-transparent animate-spin" style={{ borderColor: '#ff6138', borderTopColor: 'transparent' }}></div>
         </div>
-        <p className="text-sm tracking-[0.2em] uppercase text-dim animate-pulse">Loading Experience</p>
+        <p className="text-sm tracking-[0.2em] uppercase animate-pulse">{content.loading}</p>
       </div>
     );
   }
 
   return (
     <>
-      <SEO />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/project/:id" element={<ProjectDetails />} />
@@ -39,9 +39,11 @@ const AppContent = () => {
 
 function App() {
   return (
-    <SiteProvider>
-      <AppContent />
-    </SiteProvider>
+    <LanguageProvider>
+      <SiteProvider>
+        <AppContent />
+      </SiteProvider>
+    </LanguageProvider>
   );
 }
 

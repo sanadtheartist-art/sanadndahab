@@ -3,6 +3,8 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { doc, getDoc, collection, getDocs } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useSiteSettings } from '../lib/SiteContext';
+import { useLanguage } from '../lib/LanguageContext';
+import { getLocalizedValue } from '../lib/contentUtils';
 import { useIsMobile } from '../lib/useIsMobile';
 
 const upgradeImageUrl = (url) => {
@@ -23,6 +25,7 @@ const ProjectDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { settings } = useSiteSettings();
+  const { language, content, toggleLanguage } = useLanguage();
   const isMobile = useIsMobile();
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -41,10 +44,6 @@ const ProjectDetails = () => {
         if (snap.exists()) {
           const p = snap.data();
           setProject({ id: snap.id, ...p });
-          document.title = `${settings?.artistName || 'SANADNDAHAB'} | ${p.title}`;
-          let meta = document.querySelector('meta[name="description"]');
-          if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta); }
-          meta.content = p.description || `${p.title} — a mural by ${settings?.artistName || 'SANADNDAHAB'}.`;
         } else { navigate('/'); }
 
         const allSnap = await getDocs(collection(db, 'projects'));
@@ -59,36 +58,79 @@ const ProjectDetails = () => {
       } catch (e) { console.error(e); } finally { setLoading(false); }
     };
     fetchData();
-  }, [id, navigate, settings]);
+  }, [id, navigate]);
+
+  useEffect(() => {
+    if (!project) return;
+    const title = getLocalizedValue(project, 'title', language) || project.title;
+    const description = (getLocalizedValue(project, 'description', language) || content.seoDescription)
+      .replace(/<[^>]*>/g, '')
+      .slice(0, 300);
+    const pageTitle = `${title} | ${settings?.artistName || 'Sanad'}`;
+    const shareImage = project.thumbnailUrl || settings?.ogImage || '';
+    document.title = pageTitle;
+
+    const setMeta = (selector, attribute, value, content) => {
+      let meta = document.querySelector(selector);
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.setAttribute(attribute, value);
+        document.head.appendChild(meta);
+      }
+      meta.content = content;
+    };
+    setMeta('meta[name="description"]', 'name', 'description', description);
+    setMeta('meta[property="og:title"]', 'property', 'og:title', pageTitle);
+    setMeta('meta[property="og:description"]', 'property', 'og:description', description);
+    if (shareImage) setMeta('meta[property="og:image"]', 'property', 'og:image', shareImage);
+    setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', shareImage ? 'summary_large_image' : 'summary');
+    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', pageTitle);
+    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);
+
+    if (settings?.canonicalUrl) {
+      let canonical = document.querySelector('link[rel="canonical"]');
+      if (!canonical) {
+        canonical = document.createElement('link');
+        canonical.rel = 'canonical';
+        document.head.appendChild(canonical);
+      }
+      canonical.href = `${settings.canonicalUrl.replace(/\/$/, '')}${window.location.pathname}`;
+    }
+  }, [project, language, content.seoDescription, settings?.artistName, settings?.ogImage, settings?.canonicalUrl]);
 
   if (loading) {
     return (
       <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ width: '40px', height: '40px', border: '1px solid var(--border)', borderTop: '1px solid var(--accent)', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
-        <p style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--dim)', marginTop: '1.5rem' }}>Loading</p>
+        <p style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--dim)', marginTop: '1.5rem' }}>{content.loading}</p>
       </div>
     );
   }
 
   if (!project) return null;
 
+  const projectTitle = item => getLocalizedValue(item, 'title', language) || item.title;
+  const title = projectTitle(project);
+  const description = getLocalizedValue(project, 'description', language);
+  const location = getLocalizedValue(project, 'location', language);
+  const category = getLocalizedValue(project, 'category', language);
   const currentIdx = allProjects.findIndex(p => p.id === id);
   const prevProject = currentIdx > 0 ? allProjects[currentIdx - 1] : null;
   const nextProject = currentIdx >= 0 && currentIdx < allProjects.length - 1 ? allProjects[currentIdx + 1] : null;
 
-  const metaLine = [project.location, project.year, project.category].filter(Boolean).join(' · ');
+  const metaLine = [location, project.year, category].filter(Boolean).join(' · ');
   const detailRows = [
-    ['Client', project.client],
-    ['Scale', project.dimensions],
-    ['Location', project.location],
-    ['Year', project.year],
+    [content.projectClient, project.client],
+    [content.projectScale, project.dimensions],
+    [content.projectLocation, location],
+    [content.projectYear, project.year],
   ].filter(([, v]) => v);
 
   const renderBlock = (block, idx, isFirst) => {
     if (typeof block === 'string') {
       if (!block.trim()) return null;
       return (
-        <img key={idx} src={upgradeImageUrl(block.trim())} alt={project.title}
+        <img key={idx} src={upgradeImageUrl(block.trim())} alt={title}
           className="img-fade" onLoad={e => e.currentTarget.classList.add('loaded')}
           loading={isFirst ? 'eager' : 'lazy'} decoding="async"
           style={{ width: '100%', height: 'auto', borderRadius: isMobile ? '4px' : '4px', display: 'block', marginBottom: isMobile ? '0.5rem' : '0.75rem' }} />
@@ -96,17 +138,18 @@ const ProjectDetails = () => {
     }
     if (block?.type === 'media' && block.content?.trim()) {
       return (
-        <img key={idx} src={upgradeImageUrl(block.content.trim())} alt={project.title}
+        <img key={idx} src={upgradeImageUrl(block.content.trim())} alt={title}
           className="img-fade" onLoad={e => e.currentTarget.classList.add('loaded')}
           loading={isFirst ? 'eager' : 'lazy'} decoding="async"
           style={{ width: '100%', height: 'auto', borderRadius: '4px', display: 'block', marginBottom: isMobile ? '0.5rem' : '0.75rem' }} />
       );
     }
     if (block?.type === 'text' && block.content?.trim()) {
+      const text = language === 'ar' && block.contentAr?.trim() ? block.contentAr : block.content;
       return (
         <div key={idx}
           style={{ fontFamily: 'var(--font-body)', fontSize: isMobile ? '0.9rem' : '1rem', lineHeight: 1.8, color: 'var(--dim)', margin: isMobile ? '1.25rem 0' : '1.5rem 0' }}
-          dangerouslySetInnerHTML={{ __html: block.content.replace(/\n/g, '<br>') }}
+          dangerouslySetInnerHTML={{ __html: text.replace(/\n/g, '<br>') }}
         />
       );
     }
@@ -123,7 +166,7 @@ const ProjectDetails = () => {
   /* ────────────── MOBILE LAYOUT ────────────── */
   if (isMobile) {
     return (
-      <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
+      <div style={{ minHeight: '100vh', background: 'var(--bg)' }} dir={language === 'ar' ? 'rtl' : 'ltr'}>
         {/* Compact sticky header */}
         <header style={{
           position: 'sticky', top: 0, zIndex: 200,
@@ -143,18 +186,21 @@ const ProjectDetails = () => {
               color: 'var(--dim)', textDecoration: 'none',
               display: 'flex', alignItems: 'center', gap: '0.3rem',
             }}>
-              ← Back
+              {language === 'ar' ? '→' : '←'} {content.projectBack}
             </Link>
             <div style={{ display: 'flex', gap: '2px' }}>
               {prevProject ? (
-                <Link to={`/project/${prevProject.id}`} aria-label="Previous"
+                <Link to={`/project/${prevProject.id}`} aria-label={content.projectPrevious}
                   style={{ width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--dim)', textDecoration: 'none', fontSize: '1rem' }}>←</Link>
               ) : <div style={{ width: 34 }} />}
               {nextProject ? (
-                <Link to={`/project/${nextProject.id}`} aria-label="Next"
+                <Link to={`/project/${nextProject.id}`} aria-label={content.projectNext}
                   style={{ width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--dim)', textDecoration: 'none', fontSize: '1rem' }}>→</Link>
               ) : <div style={{ width: 34 }} />}
             </div>
+            <button type="button" onClick={toggleLanguage} aria-label={content.switchLanguage} style={{ border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', padding: '7px 10px', cursor: 'pointer' }}>
+              {content.switchLanguage}
+            </button>
           </div>
         </header>
 
@@ -163,7 +209,7 @@ const ProjectDetails = () => {
           <div style={{ width: '100%' }}>
             <img
               src={upgradeImageUrl(project.thumbnailUrl)}
-              alt={project.title}
+              alt={title}
               style={{ width: '100%', height: 'auto', display: 'block' }}
               loading="eager"
             />
@@ -185,12 +231,12 @@ const ProjectDetails = () => {
             fontSize: '2rem', fontWeight: 300,
             color: 'var(--text)', lineHeight: 1.15,
             marginBottom: '0.85rem',
-          }}>{project.title}</h1>
-          {project.description && (
+          }}>{title}</h1>
+          {description && (
             <p style={{
               fontFamily: 'var(--font-body)', fontSize: '0.9rem',
               lineHeight: 1.75, color: 'var(--dim)',
-            }}>{project.description}</p>
+            }}>{description}</p>
           )}
 
           {/* Detail chips */}
@@ -234,8 +280,8 @@ const ProjectDetails = () => {
                 padding: '1rem', borderRadius: '4px',
                 border: '1px solid var(--border)', background: 'var(--surface)',
               }}>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.5rem', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--dim)', marginBottom: '0.35rem' }}>← Prev</div>
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: '0.95rem', color: 'var(--text)', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>{prevProject.title}</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.5rem', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--dim)', marginBottom: '0.35rem' }}>{language === 'ar' ? `${content.projectPrevious} →` : `← ${content.projectPrevious}`}</div>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: '0.95rem', color: 'var(--text)', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>{projectTitle(prevProject)}</div>
               </Link>
             ) : <div style={{ flex: 1 }} />}
             {nextProject ? (
@@ -245,8 +291,8 @@ const ProjectDetails = () => {
                 border: '1px solid var(--border)', background: 'var(--surface)',
                 textAlign: 'right',
               }}>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.5rem', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--dim)', marginBottom: '0.35rem' }}>Next →</div>
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: '0.95rem', color: 'var(--text)', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>{nextProject.title}</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.5rem', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--dim)', marginBottom: '0.35rem' }}>{language === 'ar' ? `← ${content.projectNext}` : `${content.projectNext} →`}</div>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: '0.95rem', color: 'var(--text)', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>{projectTitle(nextProject)}</div>
               </Link>
             ) : <div style={{ flex: 1 }} />}
           </div>
@@ -257,7 +303,7 @@ const ProjectDetails = () => {
 
   /* ────────────── DESKTOP LAYOUT ────────────── */
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', flexDirection: 'column' }} dir={language === 'ar' ? 'rtl' : 'ltr'}>
       {/* Top nav bar */}
       <header style={{
         position: 'sticky', top: 0, zIndex: 200,
@@ -282,18 +328,21 @@ const ProjectDetails = () => {
               onMouseEnter={e => e.currentTarget.style.color = 'var(--text)'}
               onMouseLeave={e => e.currentTarget.style.color = 'var(--dim)'}
             >
-              ← Back
+              {language === 'ar' ? '→' : '←'} {content.projectBack}
             </Link>
             <div style={{ width: '1px', height: '16px', background: 'var(--border)', flexShrink: 0 }} />
             <h1 style={{
               fontFamily: 'var(--font-display)', fontSize: '1.05rem', fontWeight: 400,
               color: 'var(--text)', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis',
-            }}>{project.title}</h1>
+            }}>{title}</h1>
           </div>
+          <button type="button" onClick={toggleLanguage} aria-label={content.switchLanguage} style={{ border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', padding: '7px 10px', cursor: 'pointer' }}>
+            {content.switchLanguage}
+          </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
             {[
-              { p: prevProject, arrow: '←', label: 'Previous project' },
-              { p: nextProject, arrow: '→', label: 'Next project' },
+              { p: prevProject, arrow: language === 'ar' ? '→' : '←', label: content.projectPrevious },
+              { p: nextProject, arrow: language === 'ar' ? '←' : '→', label: content.projectNext },
             ].map(({ p: proj, arrow, label }) => (
               proj ? (
                 <Link key={arrow} to={`/project/${proj.id}`} aria-label={label}
@@ -336,12 +385,12 @@ const ProjectDetails = () => {
               fontFamily: 'var(--font-display)',
               fontSize: 'clamp(1.8rem, 4vw, 2.8rem)', fontWeight: 300,
               color: 'var(--text)', lineHeight: 1.15, marginBottom: '1.25rem',
-            }}>{project.title}</h2>
-            {project.description && (
+            }}>{title}</h2>
+            {description && (
               <p style={{
                 fontFamily: 'var(--font-body)', fontSize: '0.95rem',
                 lineHeight: 1.8, color: 'var(--dim)', marginBottom: '2rem',
-              }}>{project.description}</p>
+              }}>{description}</p>
             )}
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               {detailRows.map(([label, value]) => (
@@ -369,8 +418,8 @@ const ProjectDetails = () => {
                   onMouseEnter={e => e.currentTarget.style.borderColor = 'rgba(196,165,116,0.3)'}
                   onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}
                 >
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.55rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--dim)', marginBottom: '0.5rem' }}>← Previous</div>
-                  <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', color: 'var(--text)' }}>{prevProject.title}</div>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.55rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--dim)', marginBottom: '0.5rem' }}>← {content.projectPrevious}</div>
+                  <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', color: 'var(--text)' }}>{projectTitle(prevProject)}</div>
                 </Link>
               ) : <div />}
               {nextProject ? (
@@ -378,8 +427,8 @@ const ProjectDetails = () => {
                   onMouseEnter={e => e.currentTarget.style.borderColor = 'rgba(196,165,116,0.3)'}
                   onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}
                 >
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.55rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--dim)', marginBottom: '0.5rem' }}>Next →</div>
-                  <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', color: 'var(--text)' }}>{nextProject.title}</div>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.55rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--dim)', marginBottom: '0.5rem' }}>{content.projectNext} →</div>
+                  <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', color: 'var(--text)' }}>{projectTitle(nextProject)}</div>
                 </Link>
               ) : <div />}
             </div>

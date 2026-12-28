@@ -1,37 +1,33 @@
 import React, { useEffect } from 'react';
 import { useSiteSettings } from '../lib/SiteContext';
+import { useLanguage } from '../lib/LanguageContext';
 
 const SEO = () => {
   const { settings, loading } = useSiteSettings();
+  const { content, language } = useLanguage();
 
   useEffect(() => {
     if (loading || !settings) return;
 
-    // Title
-    const title = settings.seoTitle || settings.artistName || 'SANADNDAHAB | Mural Artist & Street Art in Sinai Egypt';
+    const title = content.seoTitle;
     document.title = title;
 
-    // Meta Description
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {
       metaDesc = document.createElement('meta');
       metaDesc.name = 'description';
       document.head.appendChild(metaDesc);
     }
-    metaDesc.content = settings.seoDescription || settings.aboutLead || 'Sanad\'s custom graffiti and wall paintings across Dahab, Nuweiba, and Sinai. Explore vibrant street art combining Egyptian culture with modern design.';
+    metaDesc.content = content.seoDescription;
 
-    // Keywords
-    if (settings.metaKeywords) {
-      let keywordsMeta = document.querySelector('meta[name="keywords"]');
-      if (!keywordsMeta) {
-        keywordsMeta = document.createElement('meta');
-        keywordsMeta.name = 'keywords';
-        document.head.appendChild(keywordsMeta);
-      }
-      keywordsMeta.content = settings.metaKeywords;
+    let keywordsMeta = document.querySelector('meta[name="keywords"]');
+    if (!keywordsMeta) {
+      keywordsMeta = document.createElement('meta');
+      keywordsMeta.name = 'keywords';
+      document.head.appendChild(keywordsMeta);
     }
+    keywordsMeta.content = content.seoKeywords;
 
-    // Favicon and Apple Touch Icon
     if (settings.faviconUrl) {
       let icon = document.querySelector('link[rel="icon"]');
       if (!icon) {
@@ -61,7 +57,6 @@ const SEO = () => {
       appleIcon.href = appleFv;
     }
 
-    // OG Image
     if (settings.ogImage) {
       let ogImage = document.querySelector('meta[property="og:image"]');
       if (!ogImage) {
@@ -77,14 +72,13 @@ const SEO = () => {
       ogImage.content = ogv;
     }
 
-    // Open Graph title & description
     let ogTitle = document.querySelector('meta[property="og:title"]');
     if (!ogTitle) {
       ogTitle = document.createElement('meta');
       ogTitle.setAttribute('property', 'og:title');
       document.head.appendChild(ogTitle);
     }
-    ogTitle.content = settings.seoTitle || title;
+    ogTitle.content = title;
 
     let ogDesc = document.querySelector('meta[property="og:description"]');
     if (!ogDesc) {
@@ -92,9 +86,8 @@ const SEO = () => {
       ogDesc.setAttribute('property', 'og:description');
       document.head.appendChild(ogDesc);
     }
-    ogDesc.content = settings.seoDescription || metaDesc.content || '';
+    ogDesc.content = content.seoDescription;
 
-    // Twitter card
     let twCard = document.querySelector('meta[name="twitter:card"]');
     if (!twCard) {
       twCard = document.createElement('meta');
@@ -109,7 +102,7 @@ const SEO = () => {
       twTitle.name = 'twitter:title';
       document.head.appendChild(twTitle);
     }
-    twTitle.content = settings.seoTitle || title;
+    twTitle.content = title;
 
     let twDesc = document.querySelector('meta[name="twitter:description"]');
     if (!twDesc) {
@@ -117,9 +110,8 @@ const SEO = () => {
       twDesc.name = 'twitter:description';
       document.head.appendChild(twDesc);
     }
-    twDesc.content = settings.seoDescription || metaDesc.content || '';
+    twDesc.content = content.seoDescription;
 
-    // Canonical
     if (settings.canonicalUrl) {
       let canonical = document.querySelector('link[rel="canonical"]');
       if (!canonical) {
@@ -127,29 +119,30 @@ const SEO = () => {
         canonical.rel = 'canonical';
         document.head.appendChild(canonical);
       }
-      // Ensure we use the base non-www URL + the current path
       const baseUrl = settings.canonicalUrl.replace(/\/$/, ''); // Remove trailing slash
       canonical.href = `${baseUrl}${window.location.pathname}`;
     }
 
-    // Basic structured data (JSON-LD)
     let ld = document.getElementById('site-json-ld');
     const baseUrl = settings.canonicalUrl ? settings.canonicalUrl.replace(/\/$/, '') : window.location.origin;
     const currentUrl = `${baseUrl}${window.location.pathname}`;
+    const whatsappUrl = settings.socialLinks?.find(link => link.label?.toLowerCase().includes('whatsapp'))?.url || '';
+    const phone = whatsappUrl.match(/wa\.me\/(\d+)/i)?.[1];
     const json = {
       "@context": "https://schema.org",
       "@graph": [
         {
           "@type": "Person",
-          "name": settings.artistName || 'Sanad',
-          "description": settings.seoDescription || metaDesc.content || '',
+          "name": 'Sanad',
+          "description": content.seoDescription,
+          "knowsLanguage": language === 'ar' ? 'ar-EG' : 'en',
           "url": currentUrl,
         },
         {
           "@type": "LocalBusiness",
           "name": settings.artistName || "SANADNDAHAB Murals",
           "image": settings.ogImage || `${baseUrl}/favicon.svg`,
-          "description": settings.seoDescription || metaDesc.content || '',
+          "description": content.seoDescription,
           "address": {
             "@type": "PostalAddress",
             "addressLocality": "Dahab",
@@ -157,11 +150,11 @@ const SEO = () => {
             "addressCountry": "EG"
           },
           "url": currentUrl,
-          "telephone": "+201000000000",
           "priceRange": "$$"
         }
       ]
     };
+    if (phone) json['@graph'][1].telephone = `+${phone}`;
     if (!ld) {
       ld = document.createElement('script');
       ld.type = 'application/ld+json';
@@ -170,7 +163,7 @@ const SEO = () => {
     }
     ld.textContent = JSON.stringify(json);
 
-  }, [settings, loading]);
+  }, [settings, loading, content, language]);
 
   return null;
 };

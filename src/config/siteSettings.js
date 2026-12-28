@@ -129,6 +129,11 @@ export const siteSettings = {
       "url": "https://wa.me/201060870151"
     }
   ],
+  "artworks": [],
+  "meetups": [],
+  "supportArtistUrl": "",
+  "supportArtistLabel": "Support the artist",
+  "supportArtistLabelAr": "ادعم الفنان",
   "stats": [
     {
       "label": "whatsapp",

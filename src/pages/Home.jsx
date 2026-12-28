@@ -1,13 +1,16 @@
 import React from 'react';
-import SEO from '../components/SEO';
 import Header from '../components/Header';
 import Hero from '../components/Hero';
 import PageSections from '../components/PageSections';
 import Footer from '../components/Footer';
+import SEO from '../components/SEO';
+import { useLanguage } from '../lib/LanguageContext';
 
 const Home = () => {
+  const { language } = useLanguage();
+
   return (
-    <div className="bg-background text-text min-h-screen relative overflow-x-hidden selection:bg-accent/30 selection:text-white">
+    <div className="portfolio-site bg-background text-text min-h-screen relative overflow-x-hidden" dir={language === 'ar' ? 'rtl' : 'ltr'} lang={language === 'ar' ? 'ar-EG' : 'en'}>
       <SEO />
       <Header />
       <main id="main-content">

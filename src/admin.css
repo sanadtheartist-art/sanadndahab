@@ -339,6 +339,88 @@
             margin-bottom: 20px;
         }
 
+        .content-entry {
+            min-width: 0;
+            margin: 22px 0;
+            padding: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .content-entry legend {
+            padding: 0 8px;
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .content-fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+            gap: 14px;
+            align-items: start;
+        }
+
+        .content-manager .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin: 0;
+            color: var(--dim);
+            font-size: 0.8rem;
+        }
+
+        .content-manager input[type="date"] {
+            width: 100%;
+            min-height: 43px;
+            padding: 10px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.22);
+            color: var(--text);
+        }
+
+        .content-manager .content-entry-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .content-manager .content-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--dim);
+            font-size: 0.8rem;
+        }
+
+        .content-manager .content-check input { width: auto; }
+        .content-manager .btn input[type="file"] { display: none; }
+
+        .content-manager .content-image-preview {
+            display: block;
+            width: 120px;
+            height: 100px;
+            margin-top: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            object-fit: cover;
+        }
+
+        .content-manager .content-social-row {
+            grid-template-columns: minmax(150px, .7fr) minmax(220px, 1.3fr) auto;
+            align-items: end;
+            margin-block: 12px;
+        }
+
+        .content-manager .content-save-row {
+            display: flex;
+            justify-content: flex-end;
+            padding-bottom: 24px;
+        }
+
         .field:last-child {
             margin-bottom: 0;
         }
@@ -1293,6 +1375,10 @@
 
             .row-2,
             .row-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .content-manager .content-social-row {
                 grid-template-columns: 1fr;
             }
 

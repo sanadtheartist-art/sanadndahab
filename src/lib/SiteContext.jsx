@@ -89,10 +89,6 @@ export const SiteProvider = ({ children }) => {
         applyTheme(currentSettings.theme);
       }
 
-      // Dynamically update SEO metadata (Title only)
-      const siteTitle = currentSettings.artistName || (currentSettings.heroTitle ? currentSettings.heroTitle.replace(/<[^>]+>/g, '') : 'Artist Portfolio');
-      document.title = siteTitle;
-      
       // Preload hero image if supplied to help LCP
       const heroUrl = currentSettings.heroImage || currentSettings.theme?.heroImage || currentSettings.ogImage || currentSettings.aboutImage;
       if (heroUrl) {

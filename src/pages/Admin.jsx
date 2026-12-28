@@ -6,6 +6,7 @@ import AdminProjectModal from './AdminProjectModal';
 import AdminMessages from '../components/AdminMessages';
 import MediaLibrary from '../components/MediaLibrary';
 import AdminSettings from '../components/AdminSettings';
+import AdminContent from '../components/AdminContent';
 import { uploadToCloudinary } from '../lib/cloudinary';
 import '../admin.css';
 
@@ -215,11 +216,11 @@ const Admin = () => {
     return true;
   };
 
-  if (loadingAuth) return <div className="admin-theme" style={{justifyContent: 'center', alignItems: 'center'}}>Loading...</div>;
+  if (loadingAuth) return <div className="admin-theme" dir="ltr" lang="en" style={{justifyContent: 'center', alignItems: 'center'}}>Loading...</div>;
 
   if (!user) {
     return (
-      <div className="admin-theme">
+      <div className="admin-theme" dir="ltr" lang="en">
         <div id="auth-screen">
           <form onSubmit={handleLogin} className="auth-box">
             <h1>Portfolio Studio</h1>
@@ -241,7 +242,7 @@ const Admin = () => {
   }
 
   return (
-    <div className="admin-theme">
+    <div className="admin-theme" dir="ltr" lang="en">
       <div id="admin-app" className="visible">
         <aside className="sidebar">
           <div className="brand">
@@ -261,6 +262,7 @@ const Admin = () => {
           <div className="nav-group">
             <div className="nav-group-label">Content</div>
             <button className={`nav-btn ${currentTab === 'settings' ? 'active' : ''}`} onClick={() => setCurrentTab('settings')}><span className="icon">⚙</span> Site Images</button>
+            <button className={`nav-btn ${currentTab === 'content' ? 'active' : ''}`} onClick={() => setCurrentTab('content')}><span className="icon">✳</span> Art & Meetups</button>
             <button className={`nav-btn ${currentTab === 'media' ? 'active' : ''}`} onClick={() => setCurrentTab('media')}><span className="icon">▦</span> Media Library</button>
           </div>
 
@@ -281,6 +283,7 @@ const Admin = () => {
             <h2>
               {currentTab === 'dashboard' && 'Dashboard'}
               {currentTab === 'settings' && 'Site Images'}
+              {currentTab === 'content' && 'Art & Meetups'}
               {currentTab === 'media' && 'Media Library'}
               {currentTab === 'portfolio' && 'Manage Projects'}
               {currentTab === 'messages' && 'Inbox Messages'}
@@ -317,6 +320,7 @@ const Admin = () => {
                   <div className="card-title">Quick Actions</div>
                   <div style={{display:'flex', flexWrap:'wrap', gap:'10px'}}>
                     <button className="btn btn-primary" onClick={() => { setCurrentTab('portfolio'); openNewProject(); }}>+ New Project</button>
+                    <button className="btn btn-ghost" onClick={() => setCurrentTab('content')}>Manage art & meetups</button>
                     <button className="btn btn-ghost" onClick={() => setCurrentTab('messages')}>View Inbox</button>
                     <a className="btn btn-ghost" href="/" target="_blank" rel="noopener noreferrer">Open Live Site</a>
                   </div>
@@ -392,6 +396,12 @@ const Admin = () => {
             {currentTab === 'settings' && (
               <div className="panel active">
                 <AdminSettings />
+              </div>
+            )}
+
+            {currentTab === 'content' && (
+              <div className="panel active">
+                <AdminContent />
               </div>
             )}
 
