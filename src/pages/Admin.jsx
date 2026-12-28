@@ -274,7 +274,7 @@ const Admin = () => {
 
 
           <div className="sidebar-footer">
-            <button className="preview-link" onClick={handleLogout} style={{background: 'rgba(255,255,255,0.05)', color: 'var(--dim)', boxShadow: 'none'}}>Sign Out</button>
+              <button className="preview-link" onClick={handleLogout}>Sign Out</button>
           </div>
         </aside>
 
