@@ -130,8 +130,11 @@ export const siteSettings = {
     }
   ],
   "artworks": [],
+  "faqs": [],
+  "faqEnabled": true,
   "meetups": [],
   "supportArtistUrl": "",
+  "supportMethods": [],
   "supportArtistLabel": "Support the artist",
   "supportArtistLabelAr": "ادعم الفنان",
   "stats": [
@@ -145,7 +148,7 @@ export const siteSettings = {
   "igLink": "https://www.instagram.com/accounts/onetap/?next=",
   "artistName": "SANADNDAHAB",
   "heroCtaText": "Projects",
-  "heroSlideInterval": 10,
+  "heroSlideInterval": 5,
   "navVisibility": {
     "about": true,
     "works": true,

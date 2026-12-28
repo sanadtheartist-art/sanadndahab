@@ -1,6 +1,4 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { doc, onSnapshot } from 'firebase/firestore';
-import { db } from './firebase';
 import { siteSettings } from '../config/siteSettings';
 
 const SiteContext = createContext();
@@ -76,42 +74,50 @@ export const SiteProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsub = onSnapshot(doc(db, "settings", "global"), (docSnap) => {
-      let currentSettings = { ...siteSettings };
-      if (docSnap.exists()) {
-        currentSettings = { ...currentSettings, ...docSnap.data() };
-      }
-      setSettings(currentSettings);
-      setLoading(false);
+    let cancelled = false;
+    let unsubscribe = () => {};
+    const connect = async () => {
+      try {
+        const [{ doc, onSnapshot }, { db }] = await Promise.all([
+          import('firebase/firestore'),
+          import('./firebase'),
+        ]);
+        if (cancelled) return;
+        unsubscribe = onSnapshot(doc(db, 'settings', 'global'), docSnap => {
+          const currentSettings = docSnap.exists()
+            ? { ...siteSettings, ...docSnap.data() }
+            : { ...siteSettings };
+          setSettings(currentSettings);
+          setLoading(false);
 
-      // Apply theme CSS vars immediately
-      if (currentSettings.theme) {
-        applyTheme(currentSettings.theme);
-      }
+          if (currentSettings.theme) applyTheme(currentSettings.theme);
 
-      // Preload hero image if supplied to help LCP
-      const heroUrl = currentSettings.heroImage || currentSettings.theme?.heroImage || currentSettings.ogImage || currentSettings.aboutImage;
-      if (heroUrl) {
-        const existing = document.querySelector('link[rel="preload"][data-hero-preload]');
-        const href = heroUrl.startsWith('http') ? heroUrl : heroUrl;
-        if (existing) {
-          existing.href = href;
-        } else {
-          const l = document.createElement('link');
-          l.rel = 'preload';
-          l.as = 'image';
-          l.setAttribute('data-hero-preload', '1');
-          l.href = href;
-          try { l.setAttribute('fetchpriority', 'high'); } catch (e) { }
-          document.head.appendChild(l);
-        }
+          const heroUrl = currentSettings.heroImage || currentSettings.theme?.heroImage || currentSettings.ogImage || currentSettings.aboutImage;
+          if (heroUrl) {
+            const existing = document.querySelector('link[rel="preload"][data-hero-preload]');
+            if (existing) {
+              existing.href = heroUrl;
+            } else {
+              const link = document.createElement('link');
+              link.rel = 'preload';
+              link.as = 'image';
+              link.setAttribute('data-hero-preload', '1');
+              link.href = heroUrl;
+              link.setAttribute('fetchpriority', 'high');
+              document.head.appendChild(link);
+            }
+          }
+        }, error => {
+          console.error('Error fetching settings:', error);
+          setLoading(false);
+        });
+      } catch (error) {
+        console.error('Could not initialize site settings:', error);
+        if (!cancelled) setLoading(false);
       }
-    }, (error) => {
-      console.error("Error fetching settings:", error);
-      setLoading(false);
-    });
-
-    return unsub;
+    };
+    connect();
+    return () => { cancelled = true; unsubscribe(); };
   }, []);
 
   return (

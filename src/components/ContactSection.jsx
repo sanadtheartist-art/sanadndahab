@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { db } from '../lib/firebase';
 import { useSiteSettings } from '../lib/SiteContext';
 import { useLanguage } from '../lib/LanguageContext';
 import { StarTwinkle } from './CartoonAccents';
@@ -13,16 +11,23 @@ const ContactSection = ({ sectionId = 'contact' }) => {
   const socials = (settings?.socialLinks || []).filter(link => link.url);
   const whatsapp = socials.find(link => link.label?.toLowerCase().includes('whatsapp'));
   const email = settings?.emailLink;
+  const mailtoUrl = email
+    ? `mailto:${email}?subject=${encodeURIComponent(`Website message from ${formData.name}`)}&body=${encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`)}`
+    : '';
 
   const handleChange = event => {
     setFormData(previous => ({ ...previous, [event.target.name]: event.target.value }));
-    if (status === 'error') setStatus('idle');
+    if (status === 'error' || status === 'email-fallback') setStatus('idle');
   };
 
   const handleSubmit = async event => {
     event.preventDefault();
     setStatus('submitting');
     try {
+      const [{ collection, addDoc, serverTimestamp }, { db }] = await Promise.all([
+        import('firebase/firestore'),
+        import('../lib/firebase'),
+      ]);
       await addDoc(collection(db, 'messages'), {
         ...formData,
         createdAt: serverTimestamp(),
@@ -33,7 +38,7 @@ const ContactSection = ({ sectionId = 'contact' }) => {
       window.setTimeout(() => setStatus(current => current === 'success' ? 'idle' : current), 5000);
     } catch (error) {
       console.error('Failed to send contact message:', error);
-      setStatus('error');
+      setStatus(email ? 'email-fallback' : 'error');
     }
   };
 
@@ -84,15 +89,15 @@ const ContactSection = ({ sectionId = 'contact' }) => {
             {status !== 'success' && <span aria-hidden="true">↗</span>}
           </button>
           {status === 'error' && <p className="form-status error" role="alert">{content.messageError}</p>}
+          {status === 'email-fallback' && (
+            <p className="form-status error" role="alert">
+              {content.messageFallback}{' '}
+              <a href={mailtoUrl}>{content.sendByEmail}</a>
+            </p>
+          )}
           {status === 'success' && <p className="form-status" role="status">{content.messageSent}</p>}
         </form>
       </div>
-      {whatsapp && (
-        <a className="contact-floating" href={whatsapp.url} target="_blank" rel="noopener noreferrer" aria-label={content.whatsapp}>
-          <span className="contact-floating-mark" aria-hidden="true">↗</span>
-          <span>{content.whatsapp}</span>
-        </a>
-      )}
     </section>
   );
 };

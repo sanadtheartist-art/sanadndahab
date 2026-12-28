@@ -5,6 +5,8 @@ import PortfolioGallery from './PortfolioGallery';
 import ArtShopSection from './ArtShopSection';
 import MeetupSection from './MeetupSection';
 import ContactSection from './ContactSection';
+import FaqSection from './FaqSection';
+import SupportArtistSection from './SupportArtistSection';
 
 // ---------- helpers ----------
 const upgradeImageUrl = (url) => {
@@ -165,11 +167,12 @@ function getPageSections(d) {
 }
 
 const PageSections = () => {
-  const { settings, loading } = useSiteSettings();
-  if (loading || !settings) return null;
+  const { settings } = useSiteSettings();
+  if (!settings) return null;
 
   const sections = getPageSections(settings).filter(s => s.enabled !== false);
   let additionsRendered = false;
+  let supportRendered = false;
 
   return (
     <>
@@ -197,17 +200,23 @@ const PageSections = () => {
             content = null;
         }
         const newSections = sec.type === 'works' && !additionsRendered
-          ? <><ArtShopSection /><MeetupSection /></>
+          ? <><ArtShopSection /><MeetupSection /><FaqSection settings={settings} /></>
+          : null;
+        const supportSection = sec.type === 'about' && !supportRendered
+          ? <SupportArtistSection settings={settings} />
           : null;
         if (newSections) additionsRendered = true;
+        if (supportSection) supportRendered = true;
         return (
           <Fragment key={sec.id}>
             {content}
             {newSections}
+            {supportSection}
           </Fragment>
         );
       })}
-      {!additionsRendered && <><ArtShopSection /><MeetupSection /></>}
+      {!additionsRendered && <><ArtShopSection /><MeetupSection /><FaqSection settings={settings} /></>}
+      {!supportRendered && <SupportArtistSection settings={settings} />}
     </>
   );
 };

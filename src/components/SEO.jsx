@@ -59,6 +59,7 @@ const SEO = () => {
     upsertMeta('property', 'og:site_name', 'SANADNDAHAB');
     upsertMeta('property', 'og:url', currentUrl);
     upsertMeta('property', 'og:locale', language === 'ar' ? 'ar_EG' : 'en_US');
+    upsertMeta('property', 'og:locale:alternate', language === 'ar' ? 'en_US' : 'ar_EG');
 
     let ogTitle = document.querySelector('meta[property="og:title"]');
     if (!ogTitle) {
@@ -112,21 +113,29 @@ const SEO = () => {
     let ld = document.getElementById('site-json-ld');
     const whatsappUrl = settings.socialLinks?.find(link => link.label?.toLowerCase().includes('whatsapp'))?.url || '';
     const phone = whatsappUrl.match(/wa\.me\/(\d+)/i)?.[1];
+    const socialUrls = Array.isArray(settings.socialLinks)
+      ? settings.socialLinks.map(link => link.url).filter(Boolean)
+      : [];
     const json = {
       "@context": "https://schema.org",
       "@graph": [
         {
           "@type": "Person",
           "name": 'Sanad',
+          "jobTitle": settings.jobTitle || 'Mural artist',
           "description": content.seoDescription,
-          "knowsLanguage": language === 'ar' ? 'ar-EG' : 'en',
+          "knowsLanguage": ['en', 'ar-EG'],
+          "knowsAbout": ['Mural painting', 'Street art', 'Custom wall art', 'Original paintings', 'Dahab', 'South Sinai', 'Egyptian art'],
+          "sameAs": socialUrls,
           "url": currentUrl,
         },
         {
-          "@type": "LocalBusiness",
+          "@type": "ProfessionalService",
           "name": settings.artistName || "SANADNDAHAB Murals",
           "image": ogImageUrl,
           "description": content.seoDescription,
+          "serviceType": ['Custom murals', 'Street art', 'Original artwork', 'Creative art meetups'],
+          "areaServed": ["Dahab", "South Sinai", "Egypt"],
           "address": {
             "@type": "PostalAddress",
             "addressLocality": "Dahab",
@@ -134,11 +143,27 @@ const SEO = () => {
             "addressCountry": "EG"
           },
           "url": currentUrl,
-          "priceRange": "$$"
+          "sameAs": socialUrls
         }
       ]
     };
     if (phone) json['@graph'][1].telephone = `+${phone}`;
+    const faqItems = Array.isArray(settings.faqs)
+      ? settings.faqs.filter(item => item?.visible !== false && (item.question || item.questionAr) && (item.answer || item.answerAr))
+      : [];
+    if (settings.faqEnabled !== false && faqItems.length) {
+      json['@graph'].push({
+        "@type": "FAQPage",
+        "mainEntity": faqItems.map(item => ({
+          "@type": "Question",
+          "name": language === 'ar' ? (item.questionAr || item.question) : (item.question || item.questionAr),
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": language === 'ar' ? (item.answerAr || item.answer) : (item.answer || item.answerAr)
+          }
+        }))
+      });
+    }
     if (!ld) {
       ld = document.createElement('script');
       ld.type = 'application/ld+json';

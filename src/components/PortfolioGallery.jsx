@@ -1,6 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { collection, onSnapshot } from 'firebase/firestore';
-import { db } from '../lib/firebase';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../lib/LanguageContext';
 import { getLocalizedValue } from '../lib/contentUtils';
@@ -41,34 +39,51 @@ const PortfolioGallery = ({ sectionId = 'works' }) => {
   const columnsCount = useColumns();
 
   useEffect(() => {
-    const unsubscribe = onSnapshot(collection(db, 'projects'), snapshot => {
-      const items = [];
-      const cats = new Set();
-      snapshot.forEach(projectDoc => {
-        const project = { id: projectDoc.id, ...projectDoc.data() };
-        if (project.status !== 'draft') {
-          items.push(project);
-          if (project.category) cats.add(project.category);
+    let cancelled = false;
+    let unsubscribe = () => {};
+    const connect = async () => {
+      try {
+        const [{ collection, onSnapshot }, { db }] = await Promise.all([
+          import('firebase/firestore'),
+          import('../lib/firebase'),
+        ]);
+        if (cancelled) return;
+        unsubscribe = onSnapshot(collection(db, 'projects'), snapshot => {
+          const items = [];
+          const cats = new Set();
+          snapshot.forEach(projectDoc => {
+            const project = { id: projectDoc.id, ...projectDoc.data() };
+            if (project.status !== 'draft') {
+              items.push(project);
+              if (project.category) cats.add(project.category);
+            }
+          });
+          items.sort((a, b) => {
+            if (a.featured !== b.featured) return a.featured ? -1 : 1;
+            const orderA = a.sortOrder ?? 99999;
+            const orderB = b.sortOrder ?? 99999;
+            if (orderA !== orderB) return orderA - orderB;
+            return (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0);
+          });
+          setProjects(items);
+          setCategories([...cats]);
+          setLoading(false);
+          setLoadError(false);
+        }, error => {
+          console.error('Failed to load mural projects:', error);
+          setLoadError(true);
+          setLoading(false);
+        });
+      } catch (error) {
+        console.error('Failed to connect to mural projects:', error);
+        if (!cancelled) {
+          setLoadError(true);
+          setLoading(false);
         }
-      });
-      items.sort((a, b) => {
-        if (a.featured !== b.featured) return a.featured ? -1 : 1;
-        const orderA = a.sortOrder ?? 99999;
-        const orderB = b.sortOrder ?? 99999;
-        if (orderA !== orderB) return orderA - orderB;
-        return (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0);
-      });
-      setProjects(items);
-      setCategories([...cats]);
-      setLoading(false);
-      setLoadError(false);
-    }, error => {
-      console.error('Failed to load mural projects:', error);
-      setLoadError(true);
-      setLoading(false);
-    });
-
-    return unsubscribe;
+      }
+    };
+    connect();
+    return () => { cancelled = true; unsubscribe(); };
   }, []);
 
   const filtered = activeFilter === 'all' ? projects : projects.filter(project => project.category === activeFilter);
@@ -135,11 +150,11 @@ const PortfolioGallery = ({ sectionId = 'works' }) => {
                       <span className="mural-card-stamp" aria-hidden="true">
                         {language === 'ar' ? 'شوف ↗' : 'VIEW ↗'}
                       </span>
-                    </div>
-                    <div className="mural-card-copy">
-                      <h3>{title || content.navWorks}</h3>
-                      <p>{[location, project.year].filter(Boolean).join(' · ')}</p>
-                      {category && <span className="mural-category">{category}</span>}
+                      <div className="mural-card-copy">
+                        <h3>{title || content.navWorks}</h3>
+                        <p>{[location, project.year].filter(Boolean).join(' · ')}</p>
+                        {category && <span className="mural-category">{category}</span>}
+                      </div>
                     </div>
                   </Link>
                 );

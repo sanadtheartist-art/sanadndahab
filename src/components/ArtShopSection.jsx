@@ -10,7 +10,6 @@ const ArtShopSection = () => {
   const artworks = (settings?.artworks || [])
     .filter(artwork => artwork.visible !== false && artwork.status !== 'draft')
     .sort((a, b) => (a.sortOrder ?? 9999) - (b.sortOrder ?? 9999));
-
   return (
     <section className="shop-section wrap" id="art-shop" aria-labelledby="shop-title">
       <div className="section-heading" data-reveal="true">
@@ -39,7 +38,7 @@ const ArtShopSection = () => {
               >
                 <div className="artwork-image">
                   {artwork.imageUrl && (
-                    <img src={artwork.imageUrl} alt={title} loading="lazy" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />
+                    <img src={artwork.imageUrl} alt={title} loading="lazy" decoding="async" onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />
                   )}
                   {!artwork.imageUrl && <span className="artwork-no-image" aria-hidden="true">✳</span>}
                   <span className={sold ? 'artwork-status sold' : 'artwork-status'}>{sold ? content.pieceSold : content.pieceAvailable}</span>
@@ -65,17 +64,6 @@ const ArtShopSection = () => {
         <p className="empty-state">{content.shopEmpty}</p>
       )}
 
-      {settings?.supportArtistUrl && (
-        <aside className="support-card" data-reveal="pop">
-          <div>
-            <h3>{content.supportTitle}</h3>
-            <p>{content.supportText}</p>
-          </div>
-          <a className="button button-purple" href={settings.supportArtistUrl} target="_blank" rel="noopener noreferrer">
-            {(language === 'ar' ? settings.supportArtistLabelAr : settings.supportArtistLabel) || content.supportButton} <span aria-hidden="true">↗</span>
-          </a>
-        </aside>
-      )}
       <span className="section-index" aria-hidden="true">02 / ORIGINALS</span>
       <span className="section-spark" aria-hidden="true">✳</span>
     </section>

@@ -56,6 +56,7 @@ const MeetupSection = () => {
                     src={imageUrl}
                     alt={title}
                     loading="lazy"
+                    decoding="async"
                     onError={event => {
                       const image = event.currentTarget;
                       if (image.dataset.fallbackApplied) {

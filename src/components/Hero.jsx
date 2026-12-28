@@ -19,8 +19,8 @@ const Hero = () => {
   const heroImageCount = heroImages.length;
   const configuredInterval = Number(settings?.heroSlideInterval);
   const slideInterval = Number.isFinite(configuredInterval) && configuredInterval >= 3
-    ? Math.min(configuredInterval, 30) * 1000
-    : 7000;
+    ? Math.min(configuredInterval, 6) * 1000
+    : 5000;
   const [activeSlide, setActiveSlide] = useState(0);
   const portfolioId = settings?.pageSections?.find(section => section.type === 'works')?.id || 'works';
   const heroImage = heroImages[activeSlide % Math.max(heroImages.length, 1)];
@@ -105,6 +105,7 @@ const Hero = () => {
                 src={heroImage}
                 alt={content.heroImageAlt}
                 fetchPriority={activeSlide === 0 ? 'high' : 'auto'}
+                decoding="async"
                 onError={event => { event.currentTarget.style.visibility = 'hidden'; }}
               />
             ) : (
@@ -112,6 +113,7 @@ const Hero = () => {
                 <span>✳</span><strong>DAHAB<br />ON THE WALL</strong>
               </div>
             )}
+            <span key={`slide-glint-${heroImage || activeSlide}`} className="hero-slide-glint" aria-hidden="true" />
           </div>
           <StarTwinkle className="hero-star-a delay-1" color="var(--cyan)" size={24} />
           <StarTwinkle className="hero-star-b delay-2" color="var(--yellow)" size={28} />

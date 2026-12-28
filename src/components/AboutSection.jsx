@@ -17,6 +17,7 @@ const AboutSection = ({ sectionId = 'about' }) => {
             src={image}
             alt={content.aboutImageAlt}
             loading="lazy"
+            decoding="async"
             onError={event => { event.currentTarget.style.visibility = 'hidden'; }}
           />
         ) : (

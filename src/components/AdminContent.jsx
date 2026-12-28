@@ -8,6 +8,7 @@ const AdminContent = () => {
   const [supportArtistUrl, setSupportArtistUrl] = useState('');
   const [supportArtistLabel, setSupportArtistLabel] = useState('');
   const [supportArtistLabelAr, setSupportArtistLabelAr] = useState('');
+  const [supportMethods, setSupportMethods] = useState([]);
   const [greetingBarEnabled, setGreetingBarEnabled] = useState(siteSettings.greetingBarEnabled);
   const [greetingBarText, setGreetingBarText] = useState('');
   const [greetingBarTextAr, setGreetingBarTextAr] = useState('');
@@ -26,6 +27,7 @@ const AdminContent = () => {
         setSupportArtistUrl(saved.supportArtistUrl || siteSettings.supportArtistUrl);
         setSupportArtistLabel(saved.supportArtistLabel || siteSettings.supportArtistLabel);
         setSupportArtistLabelAr(saved.supportArtistLabelAr || siteSettings.supportArtistLabelAr);
+        setSupportMethods(Array.isArray(saved.supportMethods) ? saved.supportMethods : (siteSettings.supportMethods || []));
         setGreetingBarEnabled(saved.greetingBarEnabled ?? siteSettings.greetingBarEnabled);
         setGreetingBarText(saved.greetingBarText ?? siteSettings.greetingBarText);
         setGreetingBarTextAr(saved.greetingBarTextAr ?? siteSettings.greetingBarTextAr);
@@ -46,6 +48,30 @@ const AdminContent = () => {
     setError('');
   };
 
+  const changeSupportMethod = (index, key, value) => {
+    setSupportMethods(items => items.map((item, idx) => idx === index ? { ...item, [key]: value } : item));
+    setNotice('');
+    setError('');
+  };
+
+  const changeSupportKind = (index, kind) => {
+    const defaultLabels = {
+      paypal: 'PayPal',
+      buymeacoffee: 'Buy Me a Coffee',
+      patreon: 'Patreon',
+      instapay: 'InstaPay',
+      bank: 'Bank transfer',
+      crypto: 'Crypto',
+      other: 'Other',
+    };
+    setSupportMethods(items => items.map((item, idx) => {
+      if (idx !== index) return item;
+      const wasDefaultLabel = !item.label || Object.values(defaultLabels).includes(item.label);
+      return { ...item, kind, label: wasDefaultLabel ? defaultLabels[kind] : item.label };
+    }));
+    setNotice('');
+  };
+
   const handleSave = async event => {
     event.preventDefault();
     setSaving(true);
@@ -57,6 +83,13 @@ const AdminContent = () => {
         supportArtistUrl: supportArtistUrl.trim(),
         supportArtistLabel: supportArtistLabel.trim(),
         supportArtistLabelAr: supportArtistLabelAr.trim(),
+        supportMethods: supportMethods.map(method => ({
+          ...method,
+          label: (method.label || '').trim(),
+          destination: (method.destination || '').trim(),
+          network: (method.network || '').trim(),
+          note: (method.note || '').trim(),
+        })),
         greetingBarEnabled,
         greetingBarText: greetingBarText.trim(),
         greetingBarTextAr: greetingBarTextAr.trim(),
@@ -124,6 +157,47 @@ const AdminContent = () => {
             {field('Support button label (English)', supportArtistLabel, setSupportArtistLabel)}
             {field('Support button label (Arabic)', supportArtistLabelAr, setSupportArtistLabelAr)}
           </div>
+        </section>
+
+        <section className="card support-method-manager">
+          <div className="card-title">Support the artist</div>
+          <p className="panel-desc">Add payment links or account details. Link destinations open normally; handles, InstaPay IDs, and crypto addresses can be copied on the public site.</p>
+          {supportMethods.map((method, index) => (
+            <div className="support-method-editor" key={method.id || index}>
+              <div className="content-fields">
+                {field('Button label', method.label, value => changeSupportMethod(index, 'label', value), { required: true, placeholder: 'PayPal, InstaPay, Bitcoin…' })}
+                <label className="field">
+                  <span>Method</span>
+                  <select value={method.kind || 'other'} onChange={event => changeSupportKind(index, event.target.value)}>
+                    <option value="paypal">PayPal</option>
+                    <option value="buymeacoffee">Buy Me a Coffee</option>
+                    <option value="patreon">Patreon</option>
+                    <option value="instapay">InstaPay</option>
+                    <option value="bank">Bank transfer</option>
+                    <option value="crypto">Crypto</option>
+                    <option value="other">Other</option>
+                  </select>
+                </label>
+                {field('Payment link, handle, or address', method.destination, value => changeSupportMethod(index, 'destination', value), { required: true, placeholder: 'https://… or account / wallet address' })}
+                {field('Network / extra detail (optional)', method.network, value => changeSupportMethod(index, 'network', value), { placeholder: 'USDT · TRC20, account name…' })}
+                {field('Short note (optional)', method.note, value => changeSupportMethod(index, 'note', value), { placeholder: 'Any useful payment instructions' })}
+              </div>
+              <div className="support-method-actions">
+                <label className="content-check">
+                  <input type="checkbox" checked={method.enabled !== false} onChange={event => changeSupportMethod(index, 'enabled', event.target.checked)} />
+                  Show on site
+                </label>
+                <button type="button" className="btn btn-danger btn-sm" onClick={() => setSupportMethods(items => items.filter((_, idx) => idx !== index))}>Remove method</button>
+              </div>
+            </div>
+          ))}
+          <button
+            type="button"
+            className="btn-add"
+            onClick={() => setSupportMethods(items => [...items, { id: `support-${Date.now()}`, kind: 'paypal', label: 'PayPal', destination: '', network: '', note: '', enabled: true }])}
+          >
+            + Add support method
+          </button>
         </section>
 
         {error && <p className="auth-error show" role="alert">{error}</p>}

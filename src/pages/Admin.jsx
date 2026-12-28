@@ -9,6 +9,7 @@ import AdminSettings from '../components/AdminSettings';
 import AdminContent from '../components/AdminContent';
 import AdminArtworks from '../components/AdminArtworks';
 import AdminMeetups from '../components/AdminMeetups';
+import AdminFaq from '../components/AdminFaq';
 import { uploadToCloudinary } from '../lib/cloudinary';
 import { siteSettings } from '../config/siteSettings';
 import '../admin.css';
@@ -286,6 +287,7 @@ const Admin = () => {
     { id: 'portfolio', label: 'Murals', icon: '☰', badge: publishedProjectsCount || null },
     { id: 'artworks', label: 'Paintings', icon: '◈', badge: availableArtCount || null },
     { id: 'meetups', label: 'Meetups', icon: '✳', badge: upcomingMeetupCount || null },
+    { id: 'faq', label: 'FAQ', icon: '?', badge: null },
     { id: 'messages', label: 'Inbox', icon: '✉', badge: unreadCount || null },
     { id: 'settings', label: 'Site Images', icon: '⚙' },
     { id: 'content', label: 'Links & Greeting', icon: '↗' },
@@ -385,6 +387,10 @@ const Admin = () => {
               <button type="button" className="studio-quick-tile" onClick={jumpAddMeetup}>
                 <strong>+ Add Meetup</strong>
                 <span>Schedule a new painting gathering in Dahab</span>
+              </button>
+              <button type="button" className="studio-quick-tile" onClick={() => setCurrentTab('faq')}>
+                <strong>FAQ</strong>
+                <span>Add and edit common questions for visitors</span>
               </button>
               <button type="button" className="studio-quick-tile" onClick={() => setCurrentTab('settings')}>
                 <strong>Site Images</strong>
@@ -489,6 +495,8 @@ const Admin = () => {
         {currentTab === 'artworks' && <AdminArtworks openNewSignal={newArtSignal} />}
 
         {currentTab === 'meetups' && <AdminMeetups openNewSignal={newMeetupSignal} />}
+
+        {currentTab === 'faq' && <AdminFaq />}
 
         {currentTab === 'messages' && (
           <div className="workspace" style={{ padding: 0 }}>

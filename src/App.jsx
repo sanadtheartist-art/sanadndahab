@@ -1,28 +1,21 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import { SiteProvider, useSiteSettings } from './lib/SiteContext';
+import { SiteProvider } from './lib/SiteContext';
 import Home from './pages/Home';
-import Admin from './pages/Admin';
 import NotFound from './pages/NotFound';
-import ProjectDetails from './pages/ProjectDetails';
+const Admin = lazy(() => import('./pages/Admin'));
+const ProjectDetails = lazy(() => import('./pages/ProjectDetails'));
 import LoadingScreen from './components/LoadingScreen';
 import { LanguageProvider } from './lib/LanguageContext';
 
-// Inner component to consume useSiteSettings context
 const AppContent = () => {
-  const { loading } = useSiteSettings();
-
-  if (loading) return <LoadingScreen />;
-
   return (
-    <>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/project/:id" element={<ProjectDetails />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/project/:id" element={<Suspense fallback={<LoadingScreen />}><ProjectDetails /></Suspense>} />
+      <Route path="/admin" element={<Suspense fallback={<LoadingScreen />}><Admin /></Suspense>} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   );
 };
 

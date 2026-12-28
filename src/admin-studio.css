@@ -735,3 +735,65 @@
   .studio-modal-backdrop { padding: 0; align-items: flex-end; }
   .studio-modal { max-height: 95dvh; box-shadow: none; }
 }
+
+.admin-faq-manager .faq-admin-card {
+  margin-bottom: 14px;
+  padding: 20px;
+}
+.admin-faq-manager .content-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+  font-size: 13px;
+}
+.admin-faq-manager .content-check input { width: auto; }
+.admin-faq-manager .field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  color: var(--dim);
+  font-size: 12px;
+}
+.admin-faq-manager .field input,
+.admin-faq-manager .field textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(0, 0, 0, .2);
+  color: var(--text);
+  font: inherit;
+}
+.admin-faq-manager .field textarea { min-height: 90px; resize: vertical; }
+.admin-faq-manager .field input:focus,
+.admin-faq-manager .field textarea:focus { outline: 2px solid #00c6d3; outline-offset: 2px; }
+.faq-admin-head,
+.faq-admin-actions { display: flex; align-items: center; gap: 8px; }
+.faq-admin-head { justify-content: space-between; margin-bottom: 18px; }
+.faq-admin-head > strong { color: var(--text); font-size: 14px; }
+.faq-admin-actions { flex-wrap: wrap; }
+.admin-faq-manager .faq-item-visibility { margin-top: 14px; }
+.support-method-manager .support-method-editor {
+  margin-block: 16px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(0, 0, 0, .12);
+}
+.support-method-manager .field select {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: #19191e;
+  color: var(--text);
+  font: inherit;
+}
+.support-method-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.support-method-actions .content-check { display: inline-flex; align-items: center; gap: 8px; color: var(--dim); font-size: 12px; }
+.support-method-actions .content-check input { width: auto; }
+@media (max-width: 560px) {
+  .admin-faq-manager .faq-admin-card { padding: 14px; }
+  .faq-admin-head { align-items: flex-start; flex-direction: column; }
+}

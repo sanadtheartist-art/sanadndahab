@@ -72,6 +72,8 @@ const ProjectDetails = () => {
     const description = (getLocalizedValue(project, 'description', language) || content.seoDescription)
       .replace(/<[^>]*>/g, '')
       .slice(0, 300);
+    const projectLocation = getLocalizedValue(project, 'location', language) || 'Dahab, South Sinai';
+    const projectCategory = getLocalizedValue(project, 'category', language);
     const pageTitle = `${title} | ${settings?.artistName || 'Sanad'}`;
     const siteUrl = (settings?.canonicalUrl || window.location.origin).replace(/\/$/, '');
     const shareImage = project.thumbnailUrl || `${siteUrl}${siteAssets.socialThumbnailPath}`;
@@ -87,6 +89,8 @@ const ProjectDetails = () => {
       meta.content = metaContent;
     };
     setMeta('meta[name="description"]', 'name', 'description', description);
+    setMeta('meta[name="keywords"]', 'name', 'keywords', [title, projectCategory, projectLocation, 'Dahab mural', 'Dahab street art', 'South Sinai artist', 'Egypt mural art'].filter(Boolean).join(', '));
+    setMeta('meta[property="og:type"]', 'property', 'og:type', 'article');
     setMeta('meta[property="og:title"]', 'property', 'og:title', pageTitle);
     setMeta('meta[property="og:description"]', 'property', 'og:description', description);
     setMeta('meta[property="og:image"]', 'property', 'og:image', shareImage);
@@ -104,6 +108,27 @@ const ProjectDetails = () => {
       }
       canonical.href = `${settings.canonicalUrl.replace(/\/$/, '')}${window.location.pathname}`;
     }
+
+    let projectSchema = document.getElementById('project-json-ld');
+    if (!projectSchema) {
+      projectSchema = document.createElement('script');
+      projectSchema.type = 'application/ld+json';
+      projectSchema.id = 'project-json-ld';
+      document.head.appendChild(projectSchema);
+    }
+    projectSchema.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'VisualArtwork',
+      name: title,
+      creator: { '@type': 'Person', name: settings?.artistName || 'Sanad' },
+      description,
+      image: shareImage,
+      artform: projectCategory || 'Mural and street art',
+      contentLocation: { '@type': 'Place', name: projectLocation },
+      inLanguage: language === 'ar' ? 'ar-EG' : 'en',
+      url: `${siteUrl}${window.location.pathname}`,
+    });
+    return () => document.getElementById('project-json-ld')?.remove();
   }, [project, language, content.seoDescription, settings?.artistName, settings?.canonicalUrl]);
 
   if (loading) {
