@@ -5,6 +5,8 @@ import { uploadToCloudinary } from '../lib/cloudinary';
 
 const AdminProjectModal = ({ project, onClose, onSave }) => {
   const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [formData, setFormData] = useState({
     title: '',
     titleAr: '',
@@ -211,6 +213,8 @@ const AdminProjectModal = ({ project, onClose, onSave }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSaving(true);
+    setSaveError('');
     try {
       if (project?.id) {
         await updateDoc(doc(db, "projects", project.id), formData);
@@ -223,7 +227,9 @@ const AdminProjectModal = ({ project, onClose, onSave }) => {
       onSave();
     } catch (err) {
       console.error("Error saving project:", err);
-      alert("Failed to save project. See console.");
+      setSaveError(`Failed to save project: ${err.message}`);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -232,158 +238,154 @@ const AdminProjectModal = ({ project, onClose, onSave }) => {
       <div className="modal">
         <div className="modal-header">
           <h3>{project ? 'Edit Project' : 'New Project'}</h3>
-          <button onClick={onClose} className="modal-close">✕</button>
+          <button onClick={onClose} className="modal-close" disabled={uploading || saving}>✕</button>
         </div>
 
-        <form onSubmit={handleSubmit} style={{display:'flex', flexDirection:'column', gap:'20px'}}>
+        <form className="project-editor-form" onSubmit={handleSubmit}>
           <div className="row-2">
             <div className="field">
-              <label>Title</label>
+              <label>Project title</label>
               <input type="text" name="title" value={formData.title} onChange={handleChange} required />
             </div>
             <div className="field">
-              <label>Category</label>
-              <input type="text" name="category" value={formData.category} onChange={handleChange} />
-            </div>
-            <div className="field">
-              <label>Title (Egyptian Arabic)</label>
-              <input type="text" name="titleAr" value={formData.titleAr} onChange={handleChange} dir="rtl" />
-            </div>
-            <div className="field">
-              <label>Category (Egyptian Arabic)</label>
-              <input type="text" name="categoryAr" value={formData.categoryAr} onChange={handleChange} dir="rtl" />
-            </div>
-            <div className="field">
-              <label>Location</label>
+              <label>Location (optional)</label>
               <input type="text" name="location" value={formData.location} onChange={handleChange} />
             </div>
-            <div className="field">
-              <label>Location (Egyptian Arabic)</label>
-              <input type="text" name="locationAr" value={formData.locationAr} onChange={handleChange} dir="rtl" />
-            </div>
-            <div className="field">
-              <label>Year</label>
-              <input type="text" name="year" value={formData.year} onChange={handleChange} />
-            </div>
-            <div className="field">
-              <label>Client</label>
-              <input type="text" name="client" value={formData.client} onChange={handleChange} />
-            </div>
-            <div className="field">
-              <label>Dimensions (Scale)</label>
-              <input type="text" name="dimensions" value={formData.dimensions} onChange={handleChange} />
-            </div>
           </div>
 
           <div className="field">
-            <label>Description</label>
-            <textarea name="description" value={formData.description} onChange={handleChange} rows="4"></textarea>
-          </div>
-          <div className="field">
-            <label>Description (Egyptian Arabic)</label>
-            <textarea name="descriptionAr" value={formData.descriptionAr} onChange={handleChange} rows="4" dir="rtl"></textarea>
+            <label>Short description (optional)</label>
+            <textarea name="description" value={formData.description} onChange={handleChange} rows="3" />
           </div>
 
-          <div className="field">
-            <label>Thumbnail URL</label>
-            <div style={{display:'flex', gap:'8px', alignItems:'center'}}>
-              <input type="url" name="thumbnailUrl" value={formData.thumbnailUrl} onChange={handleChange} style={{flex:1}} />
-              <label className={`btn btn-ghost ${uploading ? 'disabled' : ''}`} style={{cursor: uploading ? 'not-allowed' : 'pointer'}}>
-                {uploading ? '...' : 'Upload File'}
-                <input type="file" style={{display:'none'}} accept="image/*" onChange={(e) => handleFileUpload(e, 'thumbnailUrl')} />
-              </label>
-              <button type="button" className="btn btn-outline" onClick={() => handleUrlUpload('thumbnailUrl')} disabled={uploading}>Upload URL</button>
-              <button type="button" className="btn btn-outline" onClick={() => handleSyncToCloudinary('thumbnailUrl')} disabled={uploading || !formData.thumbnailUrl}>Sync to Cloudinary</button>
-            </div>
-          </div>
-
-          <div className="row-2">
-            <div className="field">
-              <label>Status</label>
-              <select name="status" value={formData.status} onChange={handleChange}>
-                <option value="published">Published</option>
-                <option value="draft">Draft</option>
-              </select>
-            </div>
-            
-            <div className="field" style={{display:'flex', flexDirection:'column', justifyContent:'center'}}>
-              <label style={{display:'flex', alignItems:'center', gap:'8px', cursor:'pointer', marginTop:'24px'}}>
-                <input 
-                  type="checkbox" 
-                  name="featured" 
-                  checked={formData.featured} 
-                  onChange={(e) => setFormData(prev => ({ ...prev, featured: e.target.checked }))} 
-                />
-                Featured Project
+          <div className="field project-cover-field">
+            <label>Cover photo</label>
+            <div className="project-cover-upload">
+              {formData.thumbnailUrl ? (
+                <img src={formData.thumbnailUrl} alt="Project cover preview" onError={event => { event.currentTarget.style.display = 'none'; }} />
+              ) : (
+                <div className="project-cover-empty">Choose one photo to show this project in your gallery.</div>
+              )}
+              <label className={`btn btn-ghost ${uploading ? 'disabled' : ''}`}>
+                {uploading ? 'Uploading…' : 'Upload cover photo'}
+                <input type="file" accept="image/*" disabled={uploading} onChange={event => handleFileUpload(event, 'thumbnailUrl')} />
               </label>
             </div>
           </div>
 
-          <div style={{borderTop:'1px solid rgba(255,255,255,0.08)', paddingTop:'24px', marginTop:'8px'}}>
-            <h3 style={{fontFamily:'var(--font-display)', fontSize:'1.2rem', marginBottom:'16px'}}>Media Blocks</h3>
-            <div style={{display:'flex', flexDirection:'column', gap:'12px'}}>
-              {formData.mediaUrls.map((block, idx) => (
-                <div key={idx} className="repeater-item" style={{background:'rgba(255,255,255,0.02)', padding:'12px', borderRadius:'8px', border:'1px solid rgba(255,255,255,0.05)', display:'flex', gap:'12px', alignItems:'flex-start'}}>
-                  <select 
-                    value={block.type} 
-                    onChange={(e) => handleMediaChange(idx, 'type', e.target.value)}
-                    style={{width:'180px', flexShrink:0}}
-                  >
-                    <option value="media">Image/Video URL</option>
-                    <option value="text">Text Block</option>
-                    <option value="embed">Embed Code</option>
-                  </select>
-                  
-                  {block.type === 'media' ? (
-                    <div style={{flex:1, display:'flex', gap:'8px'}}>
-                      <input 
-                        type="url"
-                        value={block.content} 
-                        onChange={(e) => handleMediaChange(idx, 'content', e.target.value)}
-                        placeholder="https://..."
-                        style={{flex:1}}
-                      />
-                      <label className={`btn btn-ghost ${uploading ? 'disabled' : ''}`} style={{cursor: uploading ? 'not-allowed' : 'pointer', padding:'12px 14px'}}>
-                        {uploading ? '...' : 'Upload File'}
-                        <input type="file" style={{display:'none'}} accept="image/*,video/*" onChange={(e) => handleFileUpload(e, 'content', idx)} />
-                      </label>
-                      <button type="button" className="btn btn-outline" onClick={() => handleUrlUpload('content', idx)} disabled={uploading} style={{padding:'12px 14px'}}>Upload URL</button>
-                      <button type="button" className="btn btn-outline" onClick={() => handleSyncToCloudinary('content', idx)} disabled={uploading || !block.content} style={{padding:'12px 14px'}}>Sync to Cloudinary</button>
-                    </div>
-                  ) : (
-                    <div style={{flex:1, display:'grid', gridTemplateColumns:'1fr 1fr', gap:'8px'}}>
-                      <textarea
-                        value={block.content}
-                        onChange={(e) => handleMediaChange(idx, 'content', e.target.value)}
-                        placeholder="Text (English)..."
-                        style={{minHeight:'42px'}}
-                        rows={3}
-                      />
-                      {block.type === 'text' && (
-                        <textarea
-                          value={block.contentAr || ''}
-                          onChange={(e) => handleMediaChange(idx, 'contentAr', e.target.value)}
-                          placeholder="النص (مصري)..."
-                          style={{minHeight:'42px'}}
-                          rows={3}
-                          dir="rtl"
-                        />
-                      )}
-                    </div>
-                  )}
-                  <button type="button" onClick={() => removeMediaBlock(idx)} className="btn-icon" style={{alignSelf:'flex-start'}}>✕</button>
+          <details className="advanced-project-details">
+            <summary>More details, Arabic text and gallery</summary>
+            <div className="advanced-project-content">
+              <div className="row-2">
+                <div className="field">
+                  <label>Title (Egyptian Arabic)</label>
+                  <input type="text" name="titleAr" value={formData.titleAr} onChange={handleChange} dir="rtl" />
                 </div>
-              ))}
-            </div>
-            <button type="button" onClick={addMediaBlock} className="btn-add">+ Add Media Block</button>
-          </div>
+                <div className="field">
+                  <label>Location (Egyptian Arabic)</label>
+                  <input type="text" name="locationAr" value={formData.locationAr} onChange={handleChange} dir="rtl" />
+                </div>
+                <div className="field">
+                  <label>Category</label>
+                  <input type="text" name="category" value={formData.category} onChange={handleChange} />
+                </div>
+                <div className="field">
+                  <label>Category (Egyptian Arabic)</label>
+                  <input type="text" name="categoryAr" value={formData.categoryAr} onChange={handleChange} dir="rtl" />
+                </div>
+                <div className="field">
+                  <label>Year</label>
+                  <input type="text" name="year" value={formData.year} onChange={handleChange} />
+                </div>
+                <div className="field">
+                  <label>Client (optional)</label>
+                  <input type="text" name="client" value={formData.client} onChange={handleChange} />
+                </div>
+                <div className="field">
+                  <label>Dimensions (optional)</label>
+                  <input type="text" name="dimensions" value={formData.dimensions} onChange={handleChange} />
+                </div>
+              </div>
 
-          <div style={{display:'flex', justifyContent:'flex-end', gap:'12px', marginTop:'24px', paddingTop:'24px', borderTop:'1px solid rgba(255,255,255,0.08)'}}>
-            <button type="button" onClick={handleSyncAll} className="btn btn-outline" disabled={uploading} style={{marginRight: 'auto', borderColor: '#3b82f6', color: '#3b82f6'}}>
-              {uploading ? 'Syncing...' : 'Sync All Images to Cloudinary'}
+              <div className="field">
+                <label>Description (Egyptian Arabic)</label>
+                <textarea name="descriptionAr" value={formData.descriptionAr} onChange={handleChange} rows="3" dir="rtl" />
+              </div>
+
+              <div className="field">
+                <label>Cover photo URL (optional)</label>
+                <div className="advanced-image-url">
+                  <input type="url" name="thumbnailUrl" value={formData.thumbnailUrl} onChange={handleChange} placeholder="https://…" />
+                  <button type="button" className="btn btn-outline" onClick={() => handleUrlUpload('thumbnailUrl')} disabled={uploading}>Upload URL</button>
+                  <button type="button" className="btn btn-outline" onClick={() => handleSyncToCloudinary('thumbnailUrl')} disabled={uploading || !formData.thumbnailUrl}>Sync</button>
+                </div>
+              </div>
+
+              <div className="row-2 project-status-fields">
+                <label className="content-check">
+                  Project status
+                  <select name="status" value={formData.status} onChange={handleChange}>
+                    <option value="published">Published</option>
+                    <option value="draft">Draft</option>
+                  </select>
+                </label>
+                <label className="content-check">
+                  <input
+                    type="checkbox"
+                    name="featured"
+                    checked={formData.featured}
+                    onChange={event => setFormData(previous => ({ ...previous, featured: event.target.checked }))}
+                  />
+                  Feature this project
+                </label>
+              </div>
+
+              <div className="project-gallery-editor">
+                <div className="card-title">Extra gallery content</div>
+                <p className="panel-desc">Optional photos, videos or story blocks for the project page.</p>
+                <div className="project-media-list">
+                  {formData.mediaUrls.map((block, index) => (
+                    <div key={index} className="project-media-editor">
+                      <select value={block.type} onChange={event => handleMediaChange(index, 'type', event.target.value)}>
+                        <option value="media">Photo or video</option>
+                        <option value="text">Story text</option>
+                        <option value="embed">Embed code</option>
+                      </select>
+                      {block.type === 'media' ? (
+                        <div className="project-media-inputs">
+                          <input type="url" value={block.content} onChange={event => handleMediaChange(index, 'content', event.target.value)} placeholder="Media URL" />
+                          <label className="btn btn-ghost">
+                            {uploading ? 'Uploading…' : 'Upload file'}
+                            <input type="file" accept="image/*,video/*" disabled={uploading} onChange={event => handleFileUpload(event, 'content', index)} />
+                          </label>
+                          <button type="button" className="btn btn-outline" onClick={() => handleUrlUpload('content', index)} disabled={uploading}>Upload URL</button>
+                        </div>
+                      ) : (
+                        <div className="project-media-text">
+                          <textarea value={block.content} onChange={event => handleMediaChange(index, 'content', event.target.value)} placeholder={block.type === 'text' ? 'Story text (English)' : 'Embed code'} rows={3} />
+                          {block.type === 'text' && (
+                            <textarea value={block.contentAr || ''} onChange={event => handleMediaChange(index, 'contentAr', event.target.value)} placeholder="Story text (Egyptian Arabic)" rows={3} dir="rtl" />
+                          )}
+                        </div>
+                      )}
+                      <button type="button" onClick={() => removeMediaBlock(index)} className="btn-icon" aria-label="Remove gallery item">✕</button>
+                    </div>
+                  ))}
+                </div>
+                <button type="button" onClick={addMediaBlock} className="btn-add">+ Add photo, video or story</button>
+                <button type="button" onClick={handleSyncAll} className="btn btn-outline project-sync-all" disabled={uploading}>
+                  {uploading ? 'Syncing…' : 'Sync existing images'}
+                </button>
+              </div>
+            </div>
+          </details>
+
+          {saveError && <p className="auth-error show" role="alert">{saveError}</p>}
+          <div className="admin-modal-actions">
+            <button type="button" onClick={onClose} className="btn btn-ghost" disabled={uploading || saving}>Cancel</button>
+            <button type="submit" className="btn btn-primary" disabled={uploading || saving}>
+              {uploading ? 'Uploading…' : saving ? 'Saving…' : 'Save Project'}
             </button>
-            <button type="button" onClick={onClose} className="btn btn-ghost" disabled={uploading}>Cancel</button>
-            <button type="submit" className="btn btn-primary" disabled={uploading}>Save Project</button>
           </div>
         </form>
       </div>

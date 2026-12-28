@@ -178,12 +178,12 @@ const AdminSettings = () => {
         <p className="panel-desc" style={{margin:0}}>Manage your homepage and about section images here.</p>
       </div>
       
-      <form onSubmit={handleSubmit} style={{display:'flex', flexDirection:'column', gap:'20px'}}>
+      <form className="settings-form" onSubmit={handleSubmit} style={{display:'flex', flexDirection:'column', gap:'20px'}}>
         
         {renderImageArray('heroImages', 'Hero Images (Slideshow)')}
         {renderImageArray('aboutImages', 'About Images')}
         
-        <div style={{display:'flex', justifyContent:'flex-end', gap:'12px', marginTop:'24px', paddingTop:'24px', borderTop:'1px solid rgba(255,255,255,0.08)'}}>
+        <div className="settings-save-row admin-floating-save">
           <button type="submit" className="btn btn-primary" disabled={uploading}>
             {uploading ? 'Saving...' : 'Save Settings'}
           </button>

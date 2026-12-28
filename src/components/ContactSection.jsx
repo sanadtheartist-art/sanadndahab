@@ -83,6 +83,12 @@ const ContactSection = ({ sectionId = 'contact' }) => {
           {status === 'success' && <p className="form-status" role="status">{content.messageSent}</p>}
         </form>
       </div>
+      {whatsapp && (
+        <a className="contact-floating" href={whatsapp.url} target="_blank" rel="noopener noreferrer" aria-label={content.whatsapp}>
+          <span className="contact-floating-mark" aria-hidden="true">↗</span>
+          <span>{content.whatsapp}</span>
+        </a>
+      )}
     </section>
   );
 };

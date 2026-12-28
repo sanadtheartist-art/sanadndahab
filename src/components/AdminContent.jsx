@@ -30,6 +30,7 @@ const newMeetup = () => ({
   price: '',
   spots: '',
   bookingUrl: '',
+  imageUrl: '',
   visible: true,
 });
 
@@ -40,6 +41,9 @@ const AdminContent = () => {
   const [supportArtistUrl, setSupportArtistUrl] = useState('');
   const [supportArtistLabel, setSupportArtistLabel] = useState('');
   const [supportArtistLabelAr, setSupportArtistLabelAr] = useState('');
+  const [greetingBarEnabled, setGreetingBarEnabled] = useState(siteSettings.greetingBarEnabled);
+  const [greetingBarText, setGreetingBarText] = useState('');
+  const [greetingBarTextAr, setGreetingBarTextAr] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -58,6 +62,9 @@ const AdminContent = () => {
         setSupportArtistUrl(saved.supportArtistUrl || siteSettings.supportArtistUrl);
         setSupportArtistLabel(saved.supportArtistLabel || siteSettings.supportArtistLabel);
         setSupportArtistLabelAr(saved.supportArtistLabelAr || siteSettings.supportArtistLabelAr);
+        setGreetingBarEnabled(saved.greetingBarEnabled ?? siteSettings.greetingBarEnabled);
+        setGreetingBarText(saved.greetingBarText ?? siteSettings.greetingBarText);
+        setGreetingBarTextAr(saved.greetingBarTextAr ?? siteSettings.greetingBarTextAr);
       } catch (loadError) {
         console.error('Failed to load editable site content:', loadError);
         setError(`Could not load content: ${loadError.message}`);
@@ -105,6 +112,9 @@ const AdminContent = () => {
         supportArtistUrl: supportArtistUrl.trim(),
         supportArtistLabel: supportArtistLabel.trim(),
         supportArtistLabelAr: supportArtistLabelAr.trim(),
+        greetingBarEnabled,
+        greetingBarText: greetingBarText.trim(),
+        greetingBarTextAr: greetingBarTextAr.trim(),
       }, { merge: true });
       setNotice('Saved. Your public site will update automatically.');
     } catch (saveError) {
@@ -133,6 +143,19 @@ const AdminContent = () => {
     <div className="content-manager" style={{ maxWidth: 1050 }}>
       <p className="panel-desc">Add original art, upcoming meetups, artist social profiles and an optional support link. Public fixed copy is edited in <code>src/config/siteContent.js</code>.</p>
       <form onSubmit={handleSave}>
+        <section className="card">
+          <div className="card-title">Visitor greeting bar</div>
+          <p className="panel-desc">With custom messages left blank, the site shows an automatic Egypt holiday greeting. A custom message stays visible until you clear it.</p>
+          <label className="content-check">
+            <input type="checkbox" checked={greetingBarEnabled} onChange={event => setGreetingBarEnabled(event.target.checked)} />
+            Show the greeting bar
+          </label>
+          <div className="content-fields" style={{ marginTop: 16 }}>
+            {field('Custom message (English, optional)', greetingBarText, setGreetingBarText, { multiline: true, rows: 2 })}
+            {field('Custom message (Egyptian Arabic, optional)', greetingBarTextAr, setGreetingBarTextAr, { multiline: true, rows: 2 })}
+          </div>
+        </section>
+
         <section className="card">
           <div className="card-title">Artwork for sale</div>
           <p className="panel-desc">Add title and description in English and Egyptian Arabic. Upload a photo, enter an EGP price, and turn off visibility to hide a listing.</p>
@@ -181,11 +204,17 @@ const AdminContent = () => {
                 {field('Price (EGP; enter 0 if free)', meetup.price, value => changeListItem(setMeetups, meetups, index, 'price', value), { type: 'number', min: '0', required: meetup.visible !== false })}
                 {field('Number of places', meetup.spots, value => changeListItem(setMeetups, meetups, index, 'spots', value), { type: 'number', min: '0' })}
                 {field('Booking URL (optional)', meetup.bookingUrl, value => changeListItem(setMeetups, meetups, index, 'bookingUrl', value), { type: 'url' })}
+                {field('Photo URL (optional)', meetup.imageUrl, value => changeListItem(setMeetups, meetups, index, 'imageUrl', value), { type: 'url' })}
               </div>
               <div className="content-entry-actions">
+                <label className="btn btn-ghost">
+                  {uploading ? 'Uploading…' : 'Upload meetup photo'}
+                  <input type="file" accept="image/*" disabled={uploading} onChange={event => uploadImage(setMeetups, meetups, index, event.target.files?.[0])} />
+                </label>
                 <label className="content-check"><input type="checkbox" checked={meetup.visible !== false} onChange={event => changeListItem(setMeetups, meetups, index, 'visible', event.target.checked)} /> Visible on site</label>
                 <button type="button" className="btn btn-danger btn-sm" onClick={() => setMeetups(meetups.filter((_, itemIndex) => itemIndex !== index))}>Remove meetup</button>
               </div>
+              {meetup.imageUrl && <img className="content-image-preview meetup-image-preview" src={meetup.imageUrl} alt="" />}
             </fieldset>
           ))}
           <button type="button" className="btn-add" onClick={() => setMeetups([...meetups, newMeetup()])}>+ Add meetup</button>
@@ -211,7 +240,7 @@ const AdminContent = () => {
 
         {error && <p className="auth-error show" role="alert">{error}</p>}
         {notice && <p className="panel-desc" role="status">{notice}</p>}
-        <div className="content-save-row">
+        <div className="content-save-row admin-floating-save">
           <button type="submit" className="btn btn-primary" disabled={saving || uploading}>{saving ? 'Saving…' : 'Save all content'}</button>
         </div>
       </form>

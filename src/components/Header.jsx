@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSiteSettings } from '../lib/SiteContext';
 import { useLanguage } from '../lib/LanguageContext';
+import { siteAssets } from '../config/siteAssets';
 
 const Header = () => {
   const { settings } = useSiteSettings();
@@ -28,7 +29,9 @@ const Header = () => {
     <header className="site-header">
       <nav className="site-nav wrap" aria-label={content.mainNavigation}>
         <a className="site-brand" href="/" aria-label={`${settings?.artistName || 'Sanad'} — home`}>
-          <span className="site-brand-mark" aria-hidden="true">✳</span>
+          <span className="site-brand-mark" aria-hidden="true">
+            <img src={siteAssets.faviconPath} alt="" />
+          </span>
           <span>{settings?.artistName || 'SANAD'}</span>
         </a>
         <div className={`site-nav-links ${menuOpen ? 'is-open' : ''}`}>

@@ -2081,4 +2081,209 @@
                 padding: 0;
             }
         }
+
+        .admin-theme .admin-floating-save {
+            position: fixed;
+            right: 24px;
+            bottom: 20px;
+            z-index: 450;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22);
+        }
+
+        .admin-theme .admin-floating-save .btn {
+            min-height: 44px;
+        }
+
+        .admin-theme .content-manager form,
+        .admin-theme .settings-form {
+            padding-bottom: 88px;
+        }
+
+        .admin-theme .admin-modal-actions {
+            position: sticky;
+            bottom: 0;
+            z-index: 5;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin: 20px -16px -16px;
+            padding: 14px 16px 16px;
+            border-top: 1px solid var(--border);
+            background: var(--bg);
+        }
+
+        .admin-theme .project-editor-form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .admin-theme .project-editor-form .row-2 {
+            gap: 14px;
+        }
+
+        .admin-theme .project-cover-upload {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .admin-theme .project-cover-upload img,
+        .admin-theme .project-cover-empty {
+            width: min(100%, 260px);
+            height: 150px;
+            border: 1.5px dashed var(--border);
+            object-fit: cover;
+        }
+
+        .admin-theme .project-cover-empty {
+            display: grid;
+            place-items: center;
+            padding: 16px;
+            color: var(--dim);
+            text-align: center;
+        }
+
+        .admin-theme .project-cover-upload input[type="file"],
+        .admin-theme .project-media-editor input[type="file"] {
+            display: none;
+        }
+
+        .admin-theme .advanced-project-details {
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+        }
+
+        .admin-theme .advanced-project-details summary {
+            padding: 14px 16px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .admin-theme .advanced-project-content {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding: 0 16px 18px;
+        }
+
+        .admin-theme .advanced-image-url {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            gap: 8px;
+        }
+
+        .admin-theme .project-status-fields {
+            align-items: center;
+        }
+
+        .admin-theme .project-status-fields .content-check {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .admin-theme .project-gallery-editor {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+        }
+
+        .admin-theme .project-media-list {
+            display: flex;
+            width: 100%;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .admin-theme .project-media-editor {
+            display: grid;
+            grid-template-columns: 150px minmax(0, 1fr) auto;
+            align-items: start;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+        }
+
+        .admin-theme .project-media-inputs,
+        .admin-theme .project-media-text {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start;
+            gap: 8px;
+        }
+
+        .admin-theme .project-media-inputs input[type="url"] {
+            grid-column: 1 / -1;
+        }
+
+        .admin-theme .project-media-inputs .btn,
+        .admin-theme .project-media-text {
+            min-width: 0;
+        }
+
+        .admin-theme .project-sync-all {
+            margin-top: 4px;
+        }
+
+        @media (min-width: 601px) {
+            .admin-theme .admin-modal-actions {
+                bottom: 0;
+                margin: 20px -28px -28px;
+                padding: 14px 28px 20px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .admin-theme .admin-floating-save {
+                right: 10px;
+                bottom: 10px;
+                gap: 6px;
+                padding: 6px;
+            }
+
+            .admin-theme .admin-floating-save .btn {
+                min-height: 42px;
+                padding-inline: 12px;
+            }
+
+            .admin-theme .advanced-image-url {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .admin-theme .advanced-image-url input[type="url"] {
+                grid-column: 1 / -1;
+            }
+
+            .admin-theme .project-media-editor {
+                grid-template-columns: minmax(0, 1fr) auto;
+            }
+
+            .admin-theme .project-media-editor > select,
+            .admin-theme .project-media-inputs,
+            .admin-theme .project-media-text {
+                grid-column: 1 / -1;
+            }
+
+            .admin-theme .project-media-editor > .btn-icon {
+                grid-column: 2;
+                grid-row: 3;
+            }
+
+            .admin-theme .project-media-inputs,
+            .admin-theme .project-media-text {
+                grid-template-columns: 1fr;
+            }
+        }
     

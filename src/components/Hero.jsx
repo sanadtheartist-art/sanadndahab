@@ -71,7 +71,9 @@ const Hero = () => {
               <span>✳</span><strong>DAHAB<br />ON THE WALL</strong>
             </div>
           )}
-          <span className="hero-sticker hero-sticker-top" aria-hidden="true">ART<br />FROM<br />SINAI ✳</span>
+          <span className="hero-sticker hero-sticker-top" aria-hidden="true">
+            <span className="hero-sticker-copy" dir="ltr">ART<br />FROM<br />SINAI ✳</span>
+          </span>
           <span className="hero-sticker hero-sticker-bottom" aria-hidden="true">COLOR<br />LOUDLY!</span>
           <span className="hero-side-note" aria-hidden="true">29°29' N / 34°31' E</span>
           {heroImages.length > 1 && (

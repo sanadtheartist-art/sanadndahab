@@ -190,5 +190,8 @@ export const siteSettings = {
     }
   ],
   "heroSubtitle": "Breathing life into Dahab’s walls through color, culture, and desert soul.",
-  "emailLink": "sanadndahab@gmail.com"
+  "emailLink": "sanadndahab@gmail.com",
+  "greetingBarEnabled": true,
+  "greetingBarText": "",
+  "greetingBarTextAr": ""
 };

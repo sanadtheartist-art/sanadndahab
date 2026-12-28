@@ -1,6 +1,7 @@
 import React from 'react';
 import { useSiteSettings } from '../lib/SiteContext';
 import { useLanguage } from '../lib/LanguageContext';
+import { siteAssets } from '../config/siteAssets';
 
 const Footer = () => {
   const { settings } = useSiteSettings();
@@ -13,7 +14,9 @@ const Footer = () => {
     <footer className="site-footer">
       <div className="footer-inner wrap">
         <a className="site-brand" href="#top">
-          <span className="site-brand-mark" aria-hidden="true">✳</span>
+          <span className="site-brand-mark" aria-hidden="true">
+            <img src={siteAssets.faviconPath} alt="" />
+          </span>
           <span>{name}</span>
         </a>
         <div className="footer-location">

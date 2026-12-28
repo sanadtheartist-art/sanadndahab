@@ -2,6 +2,7 @@ import React from 'react';
 import { useSiteSettings } from '../lib/SiteContext';
 import { useLanguage } from '../lib/LanguageContext';
 import { formatEventDate, formatPrice, getLocalizedValue } from '../lib/contentUtils';
+import { siteAssets } from '../config/siteAssets';
 
 const MeetupSection = () => {
   const { settings } = useSiteSettings();
@@ -15,6 +16,11 @@ const MeetupSection = () => {
     })
     .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
   const whatsapp = settings?.socialLinks?.find(link => link.label?.toLowerCase().includes('whatsapp'))?.url || '';
+  const fallbackImage = settings?.heroImages?.[0]
+    || settings?.heroImage
+    || settings?.aboutImages?.[0]
+    || settings?.aboutImage
+    || siteAssets.socialThumbnailPath;
 
   return (
     <section className="meetups-section wrap" id="meetups" aria-labelledby="meetups-title">
@@ -34,25 +40,46 @@ const MeetupSection = () => {
             const location = getLocalizedValue(event, 'location', language);
             const price = Number(event.price) === 0 ? content.eventFree : formatPrice(event.price, event.currency || 'EGP', language);
             const bookingUrl = event.bookingUrl || whatsapp || '#contact';
+            const imageUrl = event.imageUrl || fallbackImage;
 
             return (
               <article className={`meetup-card meetup-card-${index % 2}`} key={event.id || `${title}-${index}`}>
-                <div className="meetup-card-heading">
-                  <span className="meetup-mark" aria-hidden="true">✳</span>
-                  <span className="meetup-kicker">{content.nextMeetup}</span>
+                <div className="meetup-card-image">
+                  <img
+                    src={imageUrl}
+                    alt={title}
+                    loading="lazy"
+                    onError={event => {
+                      const image = event.currentTarget;
+                      if (image.dataset.fallbackApplied) {
+                        image.style.display = 'none';
+                        return;
+                      }
+                      image.dataset.fallbackApplied = 'true';
+                      image.src = fallbackImage;
+                    }}
+                  />
+                  <span className="meetup-date-tag">
+                    {event.date ? formatEventDate(event.date, language) : content.nextMeetup}
+                  </span>
                 </div>
-                <h3>{title}</h3>
-                <p className="meetup-description">{description}</p>
-                <dl className="meetup-details">
-                  {event.date && <div><dt>{content.eventDate}</dt><dd>{formatEventDate(event.date, language)}</dd></div>}
-                  {event.time && <div><dt>{content.eventTime}</dt><dd>{event.time}</dd></div>}
-                  {location && <div><dt>{content.eventPlace}</dt><dd>{location}</dd></div>}
-                  {event.price !== '' && event.price != null && <div><dt>{content.eventPrice}</dt><dd>{price}</dd></div>}
-                  {event.spots && <div><dt>{content.eventSpots}</dt><dd>{event.spots}</dd></div>}
-                </dl>
-                <a className="button button-ink" href={bookingUrl} target={bookingUrl.startsWith('http') ? '_blank' : undefined} rel={bookingUrl.startsWith('http') ? 'noopener noreferrer' : undefined}>
-                  {content.eventBook} <span aria-hidden="true">↗</span>
-                </a>
+                <div className="meetup-card-content">
+                  <div className="meetup-card-heading">
+                    <span className="meetup-mark" aria-hidden="true">✳</span>
+                    <span className="meetup-kicker">{content.nextMeetup}</span>
+                  </div>
+                  <h3>{title}</h3>
+                  <p className="meetup-description">{description}</p>
+                  <dl className="meetup-details">
+                    {event.time && <div><dt>{content.eventTime}</dt><dd>{event.time}</dd></div>}
+                    {location && <div><dt>{content.eventPlace}</dt><dd>{location}</dd></div>}
+                    {event.price !== '' && event.price != null && <div><dt>{content.eventPrice}</dt><dd>{price}</dd></div>}
+                    {event.spots && <div><dt>{content.eventSpots}</dt><dd>{event.spots}</dd></div>}
+                  </dl>
+                  <a className="button button-yellow" href={bookingUrl} target={bookingUrl.startsWith('http') ? '_blank' : undefined} rel={bookingUrl.startsWith('http') ? 'noopener noreferrer' : undefined}>
+                    {content.eventBook} <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
               </article>
             );
           })}
