@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSiteSettings } from '../lib/SiteContext';
 import { useLanguage } from '../lib/LanguageContext';
-import { CelCornerMarks, PaintSwoosh, SprayBuddy, StarTwinkle } from './CartoonAccents';
+import { CelCornerMarks, PaintSwoosh, StarTwinkle } from './CartoonAccents';
 
 const Hero = () => {
   const { settings } = useSiteSettings();
@@ -72,9 +72,9 @@ const Hero = () => {
         <div className="hero-copy">
           <p className="eyebrow">{content.heroEyebrow}</p>
           <h1 id="hero-title">
-            {content.heroTitleTop}
+            <span className="hero-title-top">{content.heroTitleTop}</span>
             <br />
-            <span className="hero-accent-word">
+            <span className="hero-accent-word" data-text={content.heroTitleAccent}>
               {content.heroTitleAccent}
               <PaintSwoosh />
             </span>
@@ -112,7 +112,6 @@ const Hero = () => {
               </div>
             )}
           </div>
-          <SprayBuddy />
           <StarTwinkle className="hero-star-a delay-1" color="var(--cyan)" size={24} />
           <StarTwinkle className="hero-star-b delay-2" color="var(--yellow)" size={28} />
           <span className="hero-sticker hero-sticker-top" aria-hidden="true">
