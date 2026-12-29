@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useSiteSettings } from '../lib/SiteContext';
 import { useLanguage } from '../lib/LanguageContext';
-import { siteAssets } from '../config/siteAssets';
+import { BRAND_LOGO } from '../config/siteFacts';
 
 const Header = () => {
   const { settings } = useSiteSettings();
@@ -11,15 +11,12 @@ const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const isSectionPage = pathname.startsWith('/section/');
 
-  const sections = settings?.pageSections || [];
-  const sectionId = (type, fallback) => sections.find(section => section.type === type)?.id || fallback;
   const links = [
-    { id: sectionId('works', 'works'), label: content.navWorks },
-    { id: 'art-shop', label: content.navArt },
-    { id: 'meetups', label: content.navMeetups },
-    ...(settings?.blogEnabled === false ? [] : [{ id: 'blog', label: content.navBlog, route: '/blog' }]),
-    { id: sectionId('about', 'about'), label: content.navAbout },
-    { id: sectionId('contact', 'contact'), label: content.navContact, primary: true },
+    { id: 'work', label: language === 'ar' ? 'الأعمال' : 'Work' },
+    { id: 'shop', label: language === 'ar' ? 'اللوحات' : 'Shop' },
+    { id: 'meetups', label: language === 'ar' ? 'اللقاءات' : 'Meetups' },
+    { id: 'about', label: language === 'ar' ? 'عن سند' : 'About' },
+    { id: 'contact', label: language === 'ar' ? 'تواصل' : 'Contact', primary: true },
   ];
 
   useEffect(() => {
@@ -32,11 +29,11 @@ const Header = () => {
   return (
     <header className="site-header">
       <nav className="site-nav wrap" aria-label={content.mainNavigation}>
-        <a className="site-brand" href="/" aria-label={`${settings?.artistName || 'Sanad'} — home`}>
+        <a className="site-brand" href="/" aria-label={`${BRAND_LOGO} — home`}>
           <span className="site-brand-mark" aria-hidden="true">
-            <img src={siteAssets.faviconPath} alt="" />
+            <img src="/assets/favicon.svg" alt="" width="35" height="35" />
           </span>
-          <span>{settings?.artistName || 'SANAD'}</span>
+          <span>{language === 'ar' ? 'سند · جداريات، دهب' : BRAND_LOGO}</span>
         </a>
         <div id="site-nav-links" className={`site-nav-links ${menuOpen ? 'is-open' : ''}`}>
           {links.map(link => (

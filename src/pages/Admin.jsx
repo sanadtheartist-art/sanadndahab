@@ -37,6 +37,7 @@ const Admin = () => {
   const [messages, setMessages] = useState([]);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [syncingProjects, setSyncingProjects] = useState({});
+  const [rebuilding, setRebuilding] = useState(false);
 
   const [globalSettings, setGlobalSettings] = useState({ artworks: [], meetups: [], blogPosts: [] });
 
@@ -164,6 +165,25 @@ const Admin = () => {
   };
 
   const handleLogout = () => signOut(auth);
+
+  const handleRebuild = async () => {
+    if (!auth.currentUser) return;
+    setRebuilding(true);
+    try {
+      const idToken = await auth.currentUser.getIdToken();
+      const res = await fetch('/api/rebuild', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${idToken}` },
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || res.statusText);
+      alert('Site rebuild triggered! Your updated static HTML pages will be live in about a minute.');
+    } catch (err) {
+      alert(`Could not trigger rebuild: ${err.message}`);
+    } finally {
+      setRebuilding(false);
+    }
+  };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this project? This cannot be undone.')) return;
@@ -342,6 +362,9 @@ const Admin = () => {
           </button>
 
           <div className="studio-header-actions">
+            <button type="button" className="studio-header-link" onClick={handleRebuild} disabled={rebuilding} style={{ background: 'transparent', cursor: 'pointer' }}>
+              <span>{rebuilding ? 'Rebuilding…' : 'Rebuild HTML'}</span>
+            </button>
             <a className="studio-header-link" href="/" target="_blank" rel="noopener noreferrer">
               <span>Live Site</span> ↗
             </a>

@@ -25,7 +25,7 @@ const ArtShopSection = () => {
   }, [sharedArtworkId, settings?.artworks]);
 
   return (
-    <section className="shop-section wrap" id="art-shop" aria-labelledby="shop-title">
+    <section className="shop-section wrap" id="shop" aria-labelledby="shop-title">
       <div className="section-heading" data-reveal="true">
         <div>
           <p className="eyebrow">{content.shopLabel}</p>
@@ -80,6 +80,7 @@ const ArtShopSection = () => {
                     </span>
                   </div>
                   <p>{description}</p>
+                  {artwork.medium && <p className="artwork-size">Medium: {artwork.medium}</p>}
                   {artwork.size && <p className="artwork-size">{content.pieceSize}: {artwork.size}</p>}
                   <div className="artwork-actions">
                     <Link className="text-link" to={detailsUrl}>

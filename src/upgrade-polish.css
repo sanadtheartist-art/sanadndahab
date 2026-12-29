@@ -1,0 +1,475 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   UPGRADE POLISH LAYER — Art-first, 2 fonts max, ≥16px body, ≥44px tap targets,
+   WCAG ≥4.5:1 contrast, consistent grid, skip link, lightbox, before/after,
+   commission steps, plain share bar, and quiet refined visual balance.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ─── Skip to content link (keyboard a11y) ─── */
+.skip-link {
+  position: fixed;
+  top: -120px;
+  left: 16px;
+  z-index: 9999;
+  min-height: 44px;
+  padding: 10px 18px;
+  display: inline-flex;
+  align-items: center;
+  background: #ffd400;
+  color: #101012;
+  font-weight: 700;
+  font-size: 16px;
+  text-decoration: none;
+  border: 2px solid #101012;
+  box-shadow: 4px 4px 0 #ff5a1f;
+  transition: top 0.16s ease;
+}
+.skip-link:focus {
+  top: 16px;
+  outline: 3px solid #00c6d3;
+  outline-offset: 2px;
+}
+
+/* ─── Art-first quiet background, max 2 fonts (Space Grotesk + Cairo) ─── */
+.portfolio-site {
+  --font-display: "Space Grotesk", "Cairo", system-ui, sans-serif;
+  --font-body: "Space Grotesk", "Cairo", system-ui, sans-serif;
+  --font-mono: "Space Grotesk", "Cairo", system-ui, sans-serif;
+  --dim: #d0cec9;
+  --dim-2: #b4b1ba;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.portfolio-site[lang="ar"],
+.portfolio-site[lang="ar-EG"] {
+  --font-display: "Cairo", "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Cairo", "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "Cairo", "Space Grotesk", system-ui, sans-serif;
+}
+
+/* Tone down distracting cinema overlays & excessive motion for an art-first feel */
+.portfolio-site::before {
+  opacity: 0.35;
+}
+.cinema-frame-corners {
+  display: none !important;
+}
+.portfolio-site .cartoon-twinkle {
+  animation: none !important;
+  opacity: 0.7;
+}
+.portfolio-site .hero-cel-frame {
+  animation: none !important;
+  transform: none !important;
+}
+.portfolio-site .hero-art-backdrop {
+  transform: rotate(-3deg) !important;
+  opacity: 0.85;
+}
+
+/* Minimum readable font sizes (≥16px body, crisp ≥12–13px meta) */
+.portfolio-site .hero-description,
+.portfolio-site .section-intro,
+.portfolio-site .about-copy p,
+.portfolio-site .contact-copy > p:not(.eyebrow),
+.portfolio-site .meetup-description,
+.portfolio-site .project-description,
+.portfolio-site .project-story-text,
+.portfolio-site .empty-state {
+  font-size: 16px;
+  line-height: 1.7;
+  color: #d7d5d0;
+}
+.portfolio-site .eyebrow {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+.portfolio-site .site-nav-link {
+  font-size: 15px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Consistent ≥44px tap targets on all interactive controls */
+.portfolio-site .button,
+.portfolio-site .filter-chip,
+.portfolio-site .language-toggle,
+.portfolio-site .menu-toggle,
+.portfolio-site .share-pill,
+.portfolio-site .share-link-button,
+.portfolio-site .contact-floating,
+.portfolio-site .hero-carousel-controls > button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.portfolio-site .button {
+  font-size: 15px;
+  padding-inline: 22px;
+}
+
+/* Strong ≥4.5:1 contrast on photo overlays */
+.portfolio-site .mural-featured,
+.portfolio-site .artwork-status,
+.portfolio-site .meetup-date-tag,
+.portfolio-site .about-image-label,
+.portfolio-site .project-cover figcaption {
+  background: rgba(16, 16, 18, 0.9);
+  color: #ffd400;
+  border: 1.5px solid #f6f5f2;
+  font-size: 12px;
+  font-weight: 700;
+}
+.portfolio-site .artwork-status.sold {
+  background: #ffd400;
+  color: #101012;
+  border-color: #101012;
+}
+
+/* ─── Hero H1 sizing & readability ─── */
+.portfolio-site .hero-copy h1 {
+  font-size: clamp(36px, 5.2vw, 66px);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  max-width: 680px;
+}
+.portfolio-site .hero-title-top {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+.portfolio-site .hero-accent-fill {
+  background: linear-gradient(110deg, #ff6b35 0%, #ffd400 52%, #ff6b35 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.portfolio-site .hero-photo {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* ─── Consistent Gallery Grid (no jagged column shifts) ─── */
+.portfolio-site .mural-grid-uniform {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.portfolio-site .mural-grid-uniform .mural-image-wrap {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #1a1a1f;
+}
+.portfolio-site .mural-grid-uniform .mural-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.portfolio-site .mural-card-copy h3 {
+  font-size: 19px;
+}
+.portfolio-site .mural-card-copy p {
+  font-size: 14px;
+  color: #d0cec9;
+}
+
+/* ─── Commission 3-step section ─── */
+.portfolio-site .commission-section {
+  padding-block: 80px;
+  border-bottom: 2px solid var(--border);
+  scroll-margin-top: 84px;
+}
+.portfolio-site .commission-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.portfolio-site .commission-card {
+  padding: 28px 24px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.55);
+}
+.portfolio-site .commission-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  padding-inline: 10px;
+  background: var(--accent);
+  color: #101012;
+  font-weight: 800;
+  font-size: 16px;
+}
+.portfolio-site .commission-card h3 {
+  margin: 0 0 10px;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--text);
+}
+.portfolio-site .commission-card p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.65;
+  color: #d7d5d0;
+}
+.portfolio-site .commission-cta {
+  margin-top: 28px;
+}
+
+/* ─── Plain Share Bar (no third-party scripts) ─── */
+.portfolio-site .share-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+.portfolio-site .share-bar-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #d0cec9;
+}
+.portfolio-site .share-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.portfolio-site .share-pill:hover {
+  background: #ffd400;
+  color: #101012;
+  border-color: #ffd400;
+}
+
+/* ─── Always-reachable mobile WhatsApp button ─── */
+.portfolio-site .contact-floating {
+  background: #ffd400;
+  color: #101012;
+  font-size: 15px;
+  font-weight: 800;
+  padding: 10px 18px;
+  animation: none !important;
+}
+
+/* ─── Lightbox modal ─── */
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(10, 10, 12, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.lightbox-inner {
+  position: relative;
+  width: min(1160px, 100%);
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.lightbox-img {
+  max-width: 100%;
+  max-height: 80dvh;
+  object-fit: contain;
+  border: 2px solid #f6f5f2;
+  background: #101012;
+}
+.lightbox-close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 960;
+  width: 48px;
+  height: 48px;
+  border: 2px solid #f6f5f2;
+  background: #101012;
+  color: #f6f5f2;
+  font-size: 20px;
+  cursor: pointer;
+}
+.lightbox-close:hover {
+  background: #ff5a1f;
+  color: #101012;
+}
+.lightbox-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  border: 2px solid #f6f5f2;
+  background: rgba(16, 16, 18, 0.88);
+  color: #f6f5f2;
+  font-size: 22px;
+  cursor: pointer;
+}
+.lightbox-prev { left: 16px; }
+.lightbox-next { right: 16px; }
+.lightbox-caption {
+  display: flex;
+  gap: 16px;
+  font-size: 14px;
+  color: #f6f5f2;
+  text-align: center;
+}
+
+/* ─── Before & After slider ─── */
+.before-after {
+  margin-block: 36px;
+}
+.before-after-heading {
+  font-size: 24px;
+  margin-bottom: 14px;
+}
+.before-after-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 2px solid var(--text);
+  background: #101012;
+}
+.before-after-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.before-after-overlay {
+  position: absolute;
+  inset: 0;
+}
+.before-after-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #ffd400;
+  transform: translateX(-1.5px);
+  pointer-events: none;
+}
+.before-after-tag {
+  position: absolute;
+  bottom: 12px;
+  padding: 5px 10px;
+  background: rgba(16, 16, 18, 0.9);
+  color: #ffd400;
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.before-tag { left: 12px; }
+.after-tag { right: 12px; }
+.before-after-slider {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+/* ─── Click-to-load YouTube facade ─── */
+.yt-facade {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  background: #101012;
+  cursor: pointer;
+  padding: 0;
+  display: block;
+}
+.yt-facade img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0.85;
+}
+.yt-facade-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 68px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  background: #ff5a1f;
+  color: #101012;
+  border: 2px solid #f6f5f2;
+  font-size: 22px;
+  font-weight: 800;
+}
+.yt-facade:hover .yt-facade-play {
+  background: #ffd400;
+}
+
+/* ─── Visible focus ring everywhere ─── */
+.portfolio-site :is(a, button, input, textarea, select, summary):focus-visible {
+  outline: 3px solid #ffd400;
+  outline-offset: 3px;
+}
+
+/* ─── Responsive checks: 1440 / 768 / 390 / 360 ─── */
+@media (max-width: 960px) {
+  .portfolio-site .mural-grid-uniform {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .portfolio-site .commission-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .portfolio-site .mural-grid-uniform {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .portfolio-site .hero-copy h1 {
+    font-size: clamp(32px, 8.8vw, 44px);
+    line-height: 1.08;
+  }
+  .portfolio-site .hero-actions .button {
+    width: 100%;
+  }
+  .portfolio-site .contact-floating {
+    inset-inline: 14px;
+    bottom: 14px;
+    max-width: none;
+    width: calc(100% - 28px);
+    justify-content: center;
+  }
+  .portfolio-site .site-footer {
+    padding-bottom: 78px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-site *,
+  .portfolio-site *::before,
+  .portfolio-site *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

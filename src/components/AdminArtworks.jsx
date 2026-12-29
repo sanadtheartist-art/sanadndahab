@@ -15,6 +15,7 @@ const createEmptyArtwork = () => ({
   onSale: false,
   currency: 'EGP',
   size: '',
+  medium: '',
   imageUrl: '',
   whatsappUrl: '',
   visible: true,
@@ -132,6 +133,7 @@ const AdminArtworks = ({ openNewSignal = 0 }) => {
         description: (editor.data.description || '').trim(),
         descriptionAr: (editor.data.descriptionAr || '').trim(),
         size: (editor.data.size || '').trim(),
+        medium: (editor.data.medium || '').trim(),
         imageUrl: (editor.data.imageUrl || '').trim(),
         whatsappUrl: (editor.data.whatsappUrl || '').trim(),
         price: editor.data.price === '' ? '' : Number(editor.data.price),
@@ -398,6 +400,15 @@ const AdminArtworks = ({ openNewSignal = 0 }) => {
                     value={editor.data.size || ''}
                     onChange={e => setEditor(prev => ({ ...prev, data: { ...prev.data, size: e.target.value } }))}
                     placeholder="30 × 40 cm"
+                  />
+                </label>
+                <label className="field">
+                  <span>Medium (optional)</span>
+                  <input
+                    type="text"
+                    value={editor.data.medium || ''}
+                    onChange={e => setEditor(prev => ({ ...prev, data: { ...prev.data, medium: e.target.value } }))}
+                    placeholder="Acrylic on canvas"
                   />
                 </label>
               </div>

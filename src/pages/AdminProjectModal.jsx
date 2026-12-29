@@ -10,6 +10,8 @@ const AdminProjectModal = ({ project, onClose, onSave }) => {
   const [formData, setFormData] = useState({
     title: '',
     titleAr: '',
+    slug: '',
+    serviceCategory: '',
     category: '',
     categoryAr: '',
     location: '',
@@ -17,6 +19,9 @@ const AdminProjectModal = ({ project, onClose, onSave }) => {
     year: '',
     client: '',
     dimensions: '',
+    timeTaken: '',
+    beforeImageUrl: '',
+    afterImageUrl: '',
     description: '',
     descriptionAr: '',
     status: 'published',
@@ -30,6 +35,8 @@ const AdminProjectModal = ({ project, onClose, onSave }) => {
       setFormData({
         title: project.title || '',
         titleAr: project.titleAr || '',
+        slug: project.slug || '',
+        serviceCategory: project.serviceCategory || '',
         category: project.category || '',
         categoryAr: project.categoryAr || '',
         location: project.location || '',
@@ -37,6 +44,9 @@ const AdminProjectModal = ({ project, onClose, onSave }) => {
         year: project.year || '',
         client: project.client || '',
         dimensions: project.dimensions || '',
+        timeTaken: project.timeTaken || '',
+        beforeImageUrl: project.beforeImageUrl || '',
+        afterImageUrl: project.afterImageUrl || '',
         description: project.description || '',
         descriptionAr: project.descriptionAr || '',
         status: project.status || 'published',
@@ -304,6 +314,32 @@ const AdminProjectModal = ({ project, onClose, onSave }) => {
                 <div className="field">
                   <label>Dimensions (optional)</label>
                   <input type="text" name="dimensions" value={formData.dimensions} onChange={handleChange} />
+                </div>
+                <div className="field">
+                  <label>Service filter</label>
+                  <select name="serviceCategory" value={formData.serviceCategory} onChange={handleChange}>
+                    <option value="">Auto-detect</option>
+                    <option value="underwater">Underwater &amp; marine life</option>
+                    <option value="bedouin">Bedouin &amp; bohemian decor</option>
+                    <option value="graffiti">Graffiti &amp; calligraphy</option>
+                    <option value="facade">Large facade painting</option>
+                  </select>
+                </div>
+                <div className="field">
+                  <label>URL slug (optional)</label>
+                  <input type="text" name="slug" value={formData.slug} onChange={handleChange} placeholder="e.g. dolphin-girl" />
+                </div>
+                <div className="field">
+                  <label>Time taken (optional)</label>
+                  <input type="text" name="timeTaken" value={formData.timeTaken} onChange={handleChange} placeholder="e.g. 4 days" />
+                </div>
+                <div className="field">
+                  <label>Before photo URL (optional)</label>
+                  <input type="url" name="beforeImageUrl" value={formData.beforeImageUrl} onChange={handleChange} placeholder="https://…" />
+                </div>
+                <div className="field">
+                  <label>After photo URL (optional)</label>
+                  <input type="url" name="afterImageUrl" value={formData.afterImageUrl} onChange={handleChange} placeholder="https://…" />
                 </div>
               </div>
 

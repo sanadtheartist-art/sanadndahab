@@ -3,6 +3,7 @@ import { useSiteSettings } from '../lib/SiteContext';
 import { useLanguage } from '../lib/LanguageContext';
 import { CelCornerMarks, PaintSwoosh, StarTwinkle } from './CartoonAccents';
 import ResponsiveImage from './ResponsiveImage';
+import { buildWhatsAppUrl } from '../config/siteFacts';
 
 const Hero = () => {
   const { settings } = useSiteSettings();
@@ -83,8 +84,8 @@ const Hero = () => {
           </h1>
           <p className="hero-description">{content.heroSubtitle}</p>
           <div className="hero-actions">
-            <a className="button button-orange" href={`#${portfolioId}`}>{content.heroWorks}<span aria-hidden="true">↘</span></a>
-            <a className="button button-outline" href="#art-shop">{content.heroShop}<span aria-hidden="true">↗</span></a>
+            <a className="button button-orange" href="#work">{content.heroWorks}<span aria-hidden="true">↘</span></a>
+            <a className="button button-yellow" href={buildWhatsAppUrl()} target="_blank" rel="noopener noreferrer">{content.heroShop}<span aria-hidden="true">↗</span></a>
           </div>
           <p className="hero-location"><span aria-hidden="true">✳</span> {content.location}</p>
         </div>

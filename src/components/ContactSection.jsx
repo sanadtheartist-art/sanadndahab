@@ -2,15 +2,17 @@ import React, { useState } from 'react';
 import { useSiteSettings } from '../lib/SiteContext';
 import { useLanguage } from '../lib/LanguageContext';
 import { StarTwinkle } from './CartoonAccents';
+import ShareBar from './ShareBar';
+import { ARTIST_FACTS, SITE_URL, buildWhatsAppUrl, isSafeSocialUrl } from '../config/siteFacts';
 
 const ContactSection = ({ sectionId = 'contact' }) => {
   const { settings } = useSiteSettings();
-  const { content } = useLanguage();
+  const { content, language } = useLanguage();
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState('idle');
-  const socials = (settings?.socialLinks || []).filter(link => link.url);
-  const whatsapp = socials.find(link => link.label?.toLowerCase().includes('whatsapp'));
-  const email = settings?.emailLink;
+  const socials = (settings?.socialLinks || []).filter(link => isSafeSocialUrl(link.url));
+  const whatsappUrl = socials.find(link => link.label?.toLowerCase().includes('whatsapp'))?.url || buildWhatsAppUrl();
+  const email = settings?.emailLink || ARTIST_FACTS.email;
   const mailtoUrl = email
     ? `mailto:${email}?subject=${encodeURIComponent(`Website message from ${formData.name}`)}&body=${encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`)}`
     : '';
@@ -52,14 +54,13 @@ const ContactSection = ({ sectionId = 'contact' }) => {
             <StarTwinkle className="contact-star-doodle" color="var(--yellow)" size={32} />
           </h2>
           <p>{content.contactText}</p>
-          {whatsapp && (
-            <a className="button button-yellow" href={whatsapp.url} target="_blank" rel="noopener noreferrer">
-              {content.whatsapp} <span aria-hidden="true">↗</span>
-            </a>
-          )}
-          {email && (
-            <a className="contact-email" href={`mailto:${email}`}>{email}</a>
-          )}
+          <a className="button button-yellow" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+            {content.whatsapp} <span aria-hidden="true">↗</span>
+          </a>
+          <a className="contact-email" href={`mailto:${email}`}>{email}</a>
+          <a className="contact-email" href={ARTIST_FACTS.dailyDahabListing} target="_blank" rel="noopener noreferrer">
+            Daily Dahab Listing ↗
+          </a>
           {socials.length > 0 && (
             <div className="social-links" aria-label={content.contactLabel}>
               {socials.map((link, index) => (
@@ -69,6 +70,7 @@ const ContactSection = ({ sectionId = 'contact' }) => {
               ))}
             </div>
           )}
+          <ShareBar url={`${SITE_URL}/`} language={language} />
         </div>
         <form className="contact-form" onSubmit={handleSubmit} data-reveal="tilt-right" style={{ '--reveal-delay': '100ms' }}>
           <h3>{content.messageLabel}</h3>
@@ -98,6 +100,10 @@ const ContactSection = ({ sectionId = 'contact' }) => {
           {status === 'success' && <p className="form-status" role="status">{content.messageSent}</p>}
         </form>
       </div>
+      <a className="contact-floating" href={whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label={content.whatsapp}>
+        <span className="contact-floating-mark" aria-hidden="true">↗</span>
+        <span>{language === 'ar' ? 'واتساب' : 'WhatsApp Sanad'}</span>
+      </a>
     </section>
   );
 };

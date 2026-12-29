@@ -5,6 +5,7 @@ import './index.css'
 import './site.css'
 import './cartoon.css'
 import './neo-brutal.css'
+import './upgrade-polish.css'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(
