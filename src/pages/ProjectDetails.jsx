@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { doc, getDoc, collection, getDocs } from 'firebase/firestore';
+import { doc, getDoc, collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useSiteSettings } from '../lib/SiteContext';
 import { useLanguage } from '../lib/LanguageContext';
@@ -46,12 +46,14 @@ const ProjectDetails = () => {
           setProject({ id: snapshot.id, ...snapshot.data() });
         } else {
           navigate('/');
+          return;
         }
 
-        const allSnapshot = await getDocs(collection(db, 'projects'));
+        const allSnapshot = await getDocs(
+          query(collection(db, 'projects'), where('status', '==', 'published'))
+        );
         const items = allSnapshot.docs
           .map(item => ({ id: item.id, ...item.data() }))
-          .filter(item => item.status !== 'draft')
           .sort((a, b) => {
             const orderA = a.sortOrder ?? 9999;
             const orderB = b.sortOrder ?? 9999;
@@ -61,6 +63,10 @@ const ProjectDetails = () => {
         setAllProjects(items);
       } catch (error) {
         console.error('Failed to load mural project:', error);
+        if (error?.code === 'permission-denied') {
+          navigate('/');
+          return;
+        }
       } finally {
         setLoading(false);
       }

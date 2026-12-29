@@ -1,0 +1,61 @@
+rules_version = '2';
+
+// DRAFT Firestore rules for sanadndahab.com — DO NOT deploy until tested!
+// Before publishing in Firebase Console → Firestore Database → Rules:
+// 1. Replace REPLACE_WITH_YOUR_FIREBASE_ADMIN_UID with your real UID
+//    (Firebase Console → Authentication → Users → User UID).
+// 2. Verify every published project in `projects` has `status == "published"`.
+// 3. Test with the Rules Playground as BOTH signed-out user and your admin UID.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.uid == 'REPLACE_WITH_YOUR_FIREBASE_ADMIN_UID';
+    }
+
+    function isValidMessage() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['name', 'email', 'message', 'createdAt', 'read'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.email is string && data.email.size() > 3 && data.email.size() <= 200
+        && data.message is string && data.message.size() > 0 && data.message.size() <= 4000
+        && data.read == false
+        && data.createdAt == request.time;
+    }
+
+    // Public sees published murals only; drafts are readable/writable only by admin.
+    match /projects/{projectId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Global site configuration (note: artworks, meetups, blogPosts, and faqs
+    // currently live as arrays in this doc, so hidden/draft items inside those
+    // arrays are filtered client-side and will be omitted from static builds).
+    match /settings/global {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Contact form submissions: anyone can create a validated unread message;
+    // only admin can read, mark read, or delete messages.
+    match /messages/{messageId} {
+      allow create: if isValidMessage();
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Admin media catalog: private to admin only.
+    match /mediaLibrary/{mediaId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Default deny everything else.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

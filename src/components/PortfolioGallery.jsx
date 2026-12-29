@@ -43,20 +43,19 @@ const PortfolioGallery = ({ sectionId = 'works' }) => {
     let unsubscribe = () => {};
     const connect = async () => {
       try {
-        const [{ collection, onSnapshot }, { db }] = await Promise.all([
+        const [{ collection, onSnapshot, query, where }, { db }] = await Promise.all([
           import('firebase/firestore'),
           import('../lib/firebase'),
         ]);
         if (cancelled) return;
-        unsubscribe = onSnapshot(collection(db, 'projects'), snapshot => {
+        const publishedQuery = query(collection(db, 'projects'), where('status', '==', 'published'));
+        unsubscribe = onSnapshot(publishedQuery, snapshot => {
           const items = [];
           const cats = new Set();
           snapshot.forEach(projectDoc => {
             const project = { id: projectDoc.id, ...projectDoc.data() };
-            if (project.status !== 'draft') {
-              items.push(project);
-              if (project.category) cats.add(project.category);
-            }
+            items.push(project);
+            if (project.category) cats.add(project.category);
           });
           items.sort((a, b) => {
             if (a.featured !== b.featured) return a.featured ? -1 : 1;

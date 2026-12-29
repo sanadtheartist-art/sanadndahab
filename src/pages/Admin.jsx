@@ -47,6 +47,26 @@ const Admin = () => {
   const [newMeetupSignal, setNewMeetupSignal] = useState(0);
 
   useEffect(() => {
+    let robotsMeta = document.querySelector('meta[name="robots"]');
+    const createdMeta = !robotsMeta;
+    const prevContent = robotsMeta?.content || '';
+    if (!robotsMeta) {
+      robotsMeta = document.createElement('meta');
+      robotsMeta.name = 'robots';
+      document.head.appendChild(robotsMeta);
+    }
+    robotsMeta.content = 'noindex, nofollow';
+
+    return () => {
+      if (createdMeta) {
+        robotsMeta?.remove();
+      } else if (robotsMeta) {
+        robotsMeta.content = prevContent || 'index, follow, max-image-preview:large';
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     let unsubscribeMessages = () => {};
     let unsubscribeSettings = () => {};
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
