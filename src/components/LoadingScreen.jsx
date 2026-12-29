@@ -1,24 +1,21 @@
 import { useLanguage } from '../lib/LanguageContext';
 
+/**
+ * Lightweight inline suspense fallback — never blocks the viewport with a full-screen loader.
+ */
 const LoadingScreen = () => {
   const { content, language } = useLanguage();
 
   return (
     <div
-      className="portfolio-site site-loading-screen"
+      className="portfolio-site wrap"
+      style={{ paddingBlock: '64px', textAlign: 'center' }}
       dir={language === 'ar' ? 'rtl' : 'ltr'}
-      lang={language === 'ar' ? 'ar-EG' : 'en'}
+      lang={language === 'ar' ? 'ar' : 'en'}
       role="status"
       aria-live="polite"
-      aria-busy="true"
     >
-      <div className="loading-iris" aria-hidden="true">
-        <span className="loading-iris-ring" />
-        <span className="loading-iris-cross" />
-        <span className="loading-mark">✳</span>
-      </div>
-      <span className="loading-progress" aria-hidden="true"><span /></span>
-      <p className="loading-label">{content.loading}</p>
+      <p className="empty-state">{content.loading}…</p>
     </div>
   );
 };

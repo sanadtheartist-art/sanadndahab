@@ -9,6 +9,7 @@ import Footer from '../components/Footer';
 import SEO from '../components/SEO';
 import ResponsiveImage from '../components/ResponsiveImage';
 import ShareLinkButton from '../components/ShareLinkButton';
+import YouTubeFacade from '../components/YouTubeFacade';
 
 const getVisiblePosts = settings => (Array.isArray(settings?.blogPosts) ? settings.blogPosts : [])
   .filter(post => post.visible !== false)
@@ -112,14 +113,7 @@ const BlogBlock = ({ block, language, postTitle, index }) => {
     const videoId = youtubeIdFromUrl(block.url);
     return videoId ? (
       <figure className="blog-body-figure blog-video-figure" key={block.id || index}>
-        <iframe
-          src={`https://www.youtube-nocookie.com/embed/${videoId}`}
-          title={block.caption || postTitle}
-          loading="lazy"
-          referrerPolicy="strict-origin-when-cross-origin"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-        />
+        <YouTubeFacade videoId={videoId} title={block.caption || postTitle} />
         {block.caption && <figcaption>{block.caption}</figcaption>}
       </figure>
     ) : <p className="blog-invalid-video" key={block.id || index}>{block.url}</p>;
