@@ -1,6 +1,17 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/:path(.*)",
+      "has": [
+        { "type": "host", "value": "www.sanadndahab.com" }
+      ],
+      "destination": "https://sanadndahab.com/:path",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/admin",
@@ -13,12 +24,28 @@
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
+    },
+    {
+      "source": "/ar",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
+      "source": "/ar/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
     }
   ],
   "rewrites": [
-    {
-      "source": "/((?!api|assets|admin\\.html|404\\.html|robots\\.txt|sitemap\\.xml|site\\.webmanifest).*)",
-      "destination": "/index.html"
-    }
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/:path*", "destination": "/index.html" },
+    { "source": "/project/:path*", "destination": "/index.html" },
+    { "source": "/artwork/:path*", "destination": "/index.html" },
+    { "source": "/meetup/:path*", "destination": "/index.html" },
+    { "source": "/section/:path*", "destination": "/index.html" },
+    { "source": "/blog", "destination": "/index.html" },
+    { "source": "/blog/:path*", "destination": "/index.html" }
   ]
 }

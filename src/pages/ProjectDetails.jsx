@@ -97,7 +97,7 @@ const ProjectDetails = () => {
       meta.content = metaContent;
     };
     setMeta('meta[name="description"]', 'name', 'description', description);
-    setMeta('meta[name="keywords"]', 'name', 'keywords', [title, projectCategory, projectLocation, 'Dahab mural', 'Dahab street art', 'South Sinai artist', 'Egypt mural art'].filter(Boolean).join(', '));
+    document.querySelector('meta[name="keywords"]')?.remove();
     setMeta('meta[property="og:type"]', 'property', 'og:type', 'article');
     setMeta('meta[property="og:title"]', 'property', 'og:title', pageTitle);
     setMeta('meta[property="og:description"]', 'property', 'og:description', description);

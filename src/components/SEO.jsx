@@ -44,20 +44,14 @@ const SEO = ({ titleOverride, descriptionOverride, imageOverride, typeOverride }
     }
     metaDesc.content = description;
 
-    let keywordsMeta = document.querySelector('meta[name="keywords"]');
-    if (!keywordsMeta) {
-      keywordsMeta = document.createElement('meta');
-      keywordsMeta.name = 'keywords';
-      document.head.appendChild(keywordsMeta);
-    }
-    keywordsMeta.content = content.seoKeywords;
+    document.querySelector('meta[name="keywords"]')?.remove();
 
-    upsertLink('icon', siteAssets.faviconPath);
+    upsertLink('icon', '/assets/favicon.svg');
     const ogImageUrl = imageOverride || new URL(siteAssets.socialThumbnailPath, baseUrl).toString();
     upsertMeta('property', 'og:image', ogImageUrl);
     if (!imageOverride) upsertMeta('property', 'og:image:type', 'image/jpeg');
     upsertMeta('property', 'og:type', typeOverride || 'website');
-    upsertMeta('property', 'og:site_name', 'SANADNDAHAB');
+    upsertMeta('property', 'og:site_name', 'Sanad · Murals, Dahab');
     upsertMeta('property', 'og:url', currentUrl);
     upsertMeta('property', 'og:locale', language === 'ar' ? 'ar_EG' : 'en_US');
     upsertMeta('property', 'og:locale:alternate', language === 'ar' ? 'en_US' : 'ar_EG');

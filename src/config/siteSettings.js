@@ -113,10 +113,6 @@ export const siteSettings = {
   "jobTitle": "Mural Artist",
   "socialLinks": [
     {
-      "label": "Instagram",
-      "url": "https://www.instagram.com/accounts/onetap/?next="
-    },
-    {
       "url": "https://www.facebook.com/sanadndahab",
       "label": "Facebook"
     },
@@ -127,6 +123,10 @@ export const siteSettings = {
     {
       "label": "WhatsApp",
       "url": "https://wa.me/201060870151"
+    },
+    {
+      "label": "Daily Dahab",
+      "url": "https://dailydahab.com/listing/mural-artist/"
     }
   ],
   "artworks": [],

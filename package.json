@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "build:prerender": "vite build && node scripts/prerender.js",
+    "build": "vite build && node scripts/generate-static.mjs",
+    "build:prerender": "vite build && node scripts/generate-static.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
-    "prerender": "node scripts/prerender.js"
+    "prerender": "node scripts/generate-static.mjs"
   },
   "dependencies": {
     "firebase": "^12.13.0",
