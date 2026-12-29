@@ -17,6 +17,10 @@ const AppContent = () => {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/ar" element={<Home forceLanguage="ar" />} />
+      <Route path="/ar/" element={<Home forceLanguage="ar" />} />
+      <Route path="/work/:slug" element={<Suspense fallback={<LoadingScreen />}><ProjectDetails /></Suspense>} />
+      <Route path="/work/:slug/" element={<Suspense fallback={<LoadingScreen />}><ProjectDetails /></Suspense>} />
       <Route path="/project/:id" element={<Suspense fallback={<LoadingScreen />}><ProjectDetails /></Suspense>} />
       <Route path="/artwork/:id" element={<Suspense fallback={<LoadingScreen />}><ArtworkDetailsPage /></Suspense>} />
       <Route path="/meetup/:id" element={<Suspense fallback={<LoadingScreen />}><MeetupDetailsPage /></Suspense>} />

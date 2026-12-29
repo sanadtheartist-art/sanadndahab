@@ -106,62 +106,72 @@ const SEO = ({ titleOverride, descriptionOverride, imageOverride, typeOverride }
     canonical.href = currentUrl;
 
     let ld = document.getElementById('site-json-ld');
-    const whatsappUrl = settings.socialLinks?.find(link => link.label?.toLowerCase().includes('whatsapp'))?.url || '';
-    const phone = whatsappUrl.match(/wa\.me\/(\d+)/i)?.[1];
-    const socialUrls = Array.isArray(settings.socialLinks)
-      ? settings.socialLinks.map(link => link.url).filter(Boolean)
-      : [];
+    const socialUrls = [...new Set([
+      ...(Array.isArray(settings.socialLinks) ? settings.socialLinks.map(link => link.url).filter(u => u && !/accounts\/onetap/i.test(u)) : []),
+      'https://dailydahab.com/listing/mural-artist/',
+      'https://www.facebook.com/sanadndahab',
+      'https://www.tiktok.com/@sanadndahab',
+    ])];
+    const now = new Date();
+    const upcomingMeetups = (Array.isArray(settings.meetups) ? settings.meetups : []).filter(m => {
+      if (!m || m.visible === false || m.status === 'draft' || !m.date) return false;
+      const end = new Date(`${m.date}T23:59:59`);
+      return !Number.isNaN(end.getTime()) && end >= now;
+    });
     const json = {
       "@context": "https://schema.org",
       "@graph": [
         {
-          "@type": "WebSite",
-          "name": "SANADNDAHAB",
-          "url": baseUrl,
-          "inLanguage": ["en", "ar-EG"]
-        },
-        {
-          "@type": "Person",
-          "name": 'Sanad',
-          "jobTitle": settings.jobTitle || 'Mural artist',
-          "description": description,
-          "knowsLanguage": ['en', 'ar-EG'],
-          "knowsAbout": ['Mural painting', 'Street art', 'Custom wall art', 'Original paintings', 'Dahab', 'South Sinai', 'Egyptian art'],
-          "sameAs": socialUrls,
-          "url": currentUrl,
-        },
-        {
           "@type": "ProfessionalService",
-          "name": settings.artistName || "SANADNDAHAB Murals",
+          "@id": `${baseUrl}/#business`,
+          "name": "Sanad",
+          "alternateName": "Mahmoud Sanad",
+          "url": `${baseUrl}/`,
           "image": ogImageUrl,
+          "telephone": "+201060870151",
+          "email": "sanadndahab@gmail.com",
           "description": description,
-          "serviceType": ['Custom murals', 'Street art', 'Original artwork', 'Creative art meetups'],
+          "serviceType": [
+            "Underwater and marine life murals",
+            "Bedouin and bohemian wall decor",
+            "Custom graffiti and calligraphy",
+            "Large facade and building painting"
+          ],
           "areaServed": [
             { "@type": "City", "name": "Dahab" },
             { "@type": "City", "name": "Nuweiba" },
-            { "@type": "City", "name": "Taba" },
-            { "@type": "City", "name": "Sharm el-Sheikh" },
-            { "@type": "City", "name": "Saint Catherine" },
-            { "@type": "AdministrativeArea", "name": "South Sinai Governorate" },
-            { "@type": "City", "name": "Cairo" },
-            { "@type": "City", "name": "Alexandria" },
-            { "@type": "City", "name": "Hurghada" },
-            { "@type": "City", "name": "Luxor" },
-            { "@type": "City", "name": "Aswan" },
-            { "@type": "Country", "name": "Egypt" }
+            { "@type": "City", "name": "Sharm El Sheikh" },
+            { "@type": "City", "name": "Cairo" }
           ],
           "address": {
             "@type": "PostalAddress",
             "addressLocality": "Dahab",
-            "addressRegion": "South Sinai Governorate",
+            "addressRegion": "South Sinai",
             "addressCountry": "EG"
           },
-          "url": currentUrl,
           "sameAs": socialUrls
-        }
+        },
+        ...upcomingMeetups.map(event => ({
+          "@type": "Event",
+          "name": event.title || 'Art meetup in Dahab',
+          "startDate": event.date,
+          "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+          "eventStatus": "https://schema.org/EventScheduled",
+          "location": {
+            "@type": "Place",
+            "name": event.location || 'Dahab, South Sinai',
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Dahab",
+              "addressRegion": "South Sinai",
+              "addressCountry": "EG"
+            }
+          },
+          "description": (event.description || 'Creative art meetup in Dahab, Egypt.').replace(/<[^>]*>/g, ''),
+          "organizer": { "@type": "Person", "name": "Sanad", "url": `${baseUrl}/` }
+        }))
       ]
     };
-    if (phone) json['@graph'][1].telephone = `+${phone}`;
     const faqItems = Array.isArray(settings.faqs)
       ? settings.faqs.filter(item => item?.visible !== false && (item.question || item.questionAr) && (item.answer || item.answerAr))
       : [];
