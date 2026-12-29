@@ -333,7 +333,7 @@ const AdminMeetups = ({ openNewSignal = 0 }) => {
               <div className="studio-upload-row">
                 <div className="studio-upload-preview">
                   {editor.data.imageUrl ? (
-                    <img src={editor.data.imageUrl} alt="" />
+                    <img src={editor.data.imageUrl} alt={editor.data.title || 'Meetup preview'} loading="lazy" />
                   ) : (
                     <span>Optional</span>
                   )}

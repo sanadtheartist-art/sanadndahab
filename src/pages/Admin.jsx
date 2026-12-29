@@ -47,6 +47,21 @@ const Admin = () => {
   const [newMeetupSignal, setNewMeetupSignal] = useState(0);
 
   useEffect(() => {
+    let meta = document.querySelector('meta[name="robots"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'robots';
+      document.head.appendChild(meta);
+    }
+    meta.content = 'noindex, nofollow';
+    document.title = 'Portfolio Studio';
+    return () => {
+      meta.content = 'index, follow, max-image-preview:large';
+      document.title = 'Sanad | Mural Artist & Street Art in Dahab, Egypt';
+    };
+  }, []);
+
+  useEffect(() => {
     let unsubscribeMessages = () => {};
     let unsubscribeSettings = () => {};
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -139,7 +154,7 @@ const Admin = () => {
       await signInWithEmailAndPassword(auth, email, password);
     } catch (err) {
       console.error(err);
-      setError(err.message || 'Invalid email or password.');
+      setError('Invalid email or password.');
     }
   };
 
@@ -454,7 +469,7 @@ const Admin = () => {
                   return (
                     <div className="project-card" key={p.id}>
                       {p.thumbnailUrl ? (
-                        <img src={p.thumbnailUrl} alt="" />
+                        <img src={p.thumbnailUrl} alt={p.title || 'Project image'} loading="lazy" />
                       ) : (
                         <div style={{ width: '100px', height: '72px', background: 'var(--bg)', borderRadius: '4px', border: '1px solid rgba(0,0,0,0.12)' }} />
                       )}

@@ -10,6 +10,7 @@ import ContactSection from './ContactSection';
 import FaqSection from './FaqSection';
 import SupportArtistSection from './SupportArtistSection';
 import ResponsiveImage from './ResponsiveImage';
+import { sanitizeHtml } from '../lib/sanitize';
 
 // ---------- helpers ----------
 const upgradeImageUrl = (url) => {
@@ -87,13 +88,8 @@ const CustomCodeBlock = ({ sec }) => {
     if (sec.customHtml) {
       const wrap = document.createElement('div');
       wrap.className = 'custom-code-root';
-      wrap.innerHTML = sec.customHtml;
+      wrap.innerHTML = sanitizeHtml(sec.customHtml);
       root.appendChild(wrap);
-    }
-    if (sec.customJs) {
-      const script = document.createElement('script');
-      script.textContent = `try {\n${sec.customJs}\n} catch(e){ console.error('Custom block JS:', e); }`;
-      root.appendChild(script);
     }
   }, [sec]);
 
@@ -148,7 +144,7 @@ const CustomSection = ({ sec }) => {
           {sec.customBody && (
             <div
               className="text-dim leading-relaxed"
-              dangerouslySetInnerHTML={{ __html: sec.customBody.replace(/\n/g, '<br>') }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(sec.customBody).replace(/\n/g, '<br>') }}
             />
           )}
         </div>

@@ -283,7 +283,7 @@ const AdminBlog = () => {
       {notice && <p className="studio-toast" role="status">{notice}</p>}
       {posts.length ? <div className="admin-blog-list">{posts.map(post => (
         <article className="card admin-blog-post-row" key={post.id}>
-          {post.coverImageUrl && <img src={post.coverImageUrl} alt="" loading="lazy" />}
+          {post.coverImageUrl && <img src={post.coverImageUrl} alt={post.title || 'Blog cover'} loading="lazy" />}
           <div className="admin-blog-post-copy"><strong>{post.title || post.titleAr || 'Untitled post'}</strong><span>{post.slug ? `/blog/${post.slug}` : '/blog'}</span><small>{post.blocks?.length || 0} content blocks · {post.visible === false ? 'Draft' : 'Published'}</small></div>
           <div className="faq-admin-actions">
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDraft({ ...makePost(), ...post, blocks: post.blocks || [] })}>Edit</button>
