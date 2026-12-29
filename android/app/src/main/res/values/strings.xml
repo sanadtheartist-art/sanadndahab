@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sanad Admin</string>
+    <string name="title_activity_main">Sanad Admin</string>
+    <string name="package_name">com.sanadndahab.admin</string>
+    <string name="custom_url_scheme">com.sanadndahab.admin</string>
+</resources>

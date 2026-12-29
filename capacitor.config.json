@@ -1,0 +1,9 @@
+{
+  "appId": "com.sanadndahab.admin",
+  "appName": "Sanad Admin",
+  "webDir": "dist-admin",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
