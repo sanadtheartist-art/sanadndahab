@@ -9,6 +9,7 @@ import { siteAssets } from '../config/siteAssets';
 import { CelCornerMarks } from '../components/CartoonAccents';
 import ResponsiveImage from '../components/ResponsiveImage';
 import ShareLinkButton from '../components/ShareLinkButton';
+import { sanitizeEmbedHtml, sanitizeHtml } from '../lib/sanitize';
 
 const upgradeImageUrl = url => {
   if (!url) return '';
@@ -91,7 +92,7 @@ const ProjectDetails = () => {
       meta.content = metaContent;
     };
     setMeta('meta[name="description"]', 'name', 'description', description);
-    setMeta('meta[name="keywords"]', 'name', 'keywords', [title, projectCategory, projectLocation, 'Dahab mural', 'Dahab street art', 'South Sinai artist', 'Egypt mural art'].filter(Boolean).join(', '));
+    document.querySelectorAll('meta[name="keywords"]').forEach(meta => meta.remove());
     setMeta('meta[property="og:type"]', 'property', 'og:type', 'article');
     setMeta('meta[property="og:title"]', 'property', 'og:title', pageTitle);
     setMeta('meta[property="og:description"]', 'property', 'og:description', description);
@@ -175,6 +176,8 @@ const ProjectDetails = () => {
           fetchPriority={isFirst ? 'high' : 'auto'}
           sizes="(max-width: 800px) 100vw, 65vw"
           breakpoints={[400, 640, 900, 1200, 1600]}
+          width="1200"
+          height="900"
         />
       );
     }
@@ -199,7 +202,7 @@ const ProjectDetails = () => {
           key={index}
           className="project-story-text"
           dir={language === 'ar' ? 'rtl' : 'ltr'}
-          dangerouslySetInnerHTML={{ __html: text.replace(/\n/g, '<br>') }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(text).replace(/\n/g, '<br>') }}
         />
       );
     }
@@ -208,7 +211,7 @@ const ProjectDetails = () => {
       if (code.includes('youtube.com/embed/') || code.includes('youtu.be/')) {
         code = code.replace(/<iframe\s/i, '<iframe style="width:100%;aspect-ratio:16/9;display:block;" ');
       }
-      return <div key={index} className="project-embed" dangerouslySetInnerHTML={{ __html: code }} />;
+      return <div key={index} className="project-embed" dangerouslySetInnerHTML={{ __html: sanitizeEmbedHtml(code) }} />;
     }
     return null;
   };

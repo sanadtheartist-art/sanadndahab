@@ -30,8 +30,8 @@ const SEO = ({ titleOverride, descriptionOverride, imageOverride, typeOverride }
   useEffect(() => {
     if (loading || !settings) return;
 
-    const title = titleOverride || content.seoTitle;
-    const description = descriptionOverride || content.seoDescription;
+    const title = titleOverride || 'Sanad | Mural Artist & Street Art in Dahab, Egypt';
+    const description = descriptionOverride || 'Mural artist in Dahab painting camps, cafés, hotels and homes across South Sinai. See the work and message Sanad on WhatsApp for a quote.';
     const baseUrl = (settings.canonicalUrl || window.location.origin).replace(/\/$/, '');
     const currentUrl = `${baseUrl}${window.location.pathname}`;
     document.title = title;
@@ -44,13 +44,7 @@ const SEO = ({ titleOverride, descriptionOverride, imageOverride, typeOverride }
     }
     metaDesc.content = description;
 
-    let keywordsMeta = document.querySelector('meta[name="keywords"]');
-    if (!keywordsMeta) {
-      keywordsMeta = document.createElement('meta');
-      keywordsMeta.name = 'keywords';
-      document.head.appendChild(keywordsMeta);
-    }
-    keywordsMeta.content = content.seoKeywords;
+    document.querySelectorAll('meta[name="keywords"]').forEach(meta => meta.remove());
 
     upsertLink('icon', siteAssets.faviconPath);
     const ogImageUrl = imageOverride || new URL(siteAssets.socialThumbnailPath, baseUrl).toString();
@@ -138,32 +132,27 @@ const SEO = ({ titleOverride, descriptionOverride, imageOverride, typeOverride }
         },
         {
           "@type": "ProfessionalService",
-          "name": settings.artistName || "SANADNDAHAB Murals",
+          "name": "Sanad",
+          "alternateName": "Mahmoud Sanad",
           "image": ogImageUrl,
           "description": description,
           "serviceType": ['Custom murals', 'Street art', 'Original artwork', 'Creative art meetups'],
           "areaServed": [
             { "@type": "City", "name": "Dahab" },
             { "@type": "City", "name": "Nuweiba" },
-            { "@type": "City", "name": "Taba" },
-            { "@type": "City", "name": "Sharm el-Sheikh" },
-            { "@type": "City", "name": "Saint Catherine" },
-            { "@type": "AdministrativeArea", "name": "South Sinai Governorate" },
-            { "@type": "City", "name": "Cairo" },
-            { "@type": "City", "name": "Alexandria" },
-            { "@type": "City", "name": "Hurghada" },
-            { "@type": "City", "name": "Luxor" },
-            { "@type": "City", "name": "Aswan" },
-            { "@type": "Country", "name": "Egypt" }
+            { "@type": "City", "name": "Sharm El Sheikh" },
+            { "@type": "City", "name": "Cairo" }
           ],
           "address": {
             "@type": "PostalAddress",
             "addressLocality": "Dahab",
-            "addressRegion": "South Sinai Governorate",
+            "addressRegion": "South Sinai",
             "addressCountry": "EG"
           },
-          "url": currentUrl,
-          "sameAs": socialUrls
+          "telephone": "+201060870151",
+          "email": "sanadndahab@gmail.com",
+          "url": "https://sanadndahab.com",
+          "sameAs": ["https://dailydahab.com/listing/mural-artist/"]
         }
       ]
     };

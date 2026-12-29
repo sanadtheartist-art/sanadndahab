@@ -152,6 +152,8 @@ const PortfolioGallery = ({ sectionId = 'works' }) => {
                         alt={[title, location].filter(Boolean).join(' — ')}
                         loading="lazy"
                         decoding="async"
+                        width="1200"
+                        height="900"
                         onError={event => { event.currentTarget.style.visibility = 'hidden'; }}
                       />
                       {project.featured && <span className="mural-featured">{content.featured} ✳</span>}

@@ -102,7 +102,7 @@ export const siteSettings = {
   "galleryLayout": "masonry",
   "locale": "ar_EG",
   "showHeroContact": true,
-  "seoTitle": "",
+  "seoTitle": "Sanad | Mural Artist & Street Art in Dahab, Egypt",
   "metaDescription": "Looking for vibrant murals and street art in Egypt? Explore Sanad's custom graffiti and wall paintings across Dahab, Nuweiba, and the beautiful Sinai region.\nاكتشف أجمل الجداريات وفن الشارع مع سند في دهب، نويبع، وسيناء. نقدم تصميمات جرافيتي مخصصة ورسم على الجدران يجمع بين الثقافة المصرية والفن المعاصر الفريد.",
   "aboutImages": [
     "https://scontent.fcai19-2.fna.fbcdn.net/v/t39.30808-6/522743410_1174328607834250_5540796871492590014_n.jpg?_nc_cat=105&ccb=1-7&_nc_sid=a5f93a&_nc_ohc=VCr38iUPzUoQ7kNvwHUYAFX&_nc_oc=AdrShKWRoT8SVdG66WfqBWiBeAa77SkxHj8_-D4NFDjS-36VclxCtMSwvAnjFv-z1Eo&_nc_zt=23&_nc_ht=scontent.fcai19-2.fna&_nc_gid=nNkkXp-2ttcCIhGyYIdQyQ&_nc_ss=7b2a8&oh=00_Af4HNWsSsk_TH3sNNieb_bxmHlXttfL_RxIPGwBGMOwYAg&oe=6A192C7C"
@@ -160,7 +160,7 @@ export const siteSettings = {
   "heroEyebrow": "MURAL ARIST",
   "worksLabel": "Portfolio",
   "worksTitle": "My Projects",
-  "seoDescription": "",
+  "seoDescription": "Mural artist in Dahab painting camps, cafés, hotels and homes across South Sinai. See the work and message Sanad on WhatsApp for a quote.",
   "maintenanceMode": false,
   "ogImage": "https://scontent.fcai19-2.fna.fbcdn.net/v/t39.30808-6/631303009_1336487238285052_5126386414330839532_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=Yb2FovF2IJUQ7kNvwHDUQ7m&_nc_oc=AdpesguoTvOSpCTwrtwASQHEugD_NmqSPCZdkp46jB6W-3Yi4NqW4Pb5JvEo_TMtlsA&_nc_zt=23&_nc_ht=scontent.fcai19-2.fna&_nc_gid=KuFDHCPu_1Bw2e0y5Bh9XA&_nc_ss=7b2a8&oh=00_Af6_1Uj9YpQ1UaM_DVckiiXE1me9i-FpBWXGh-bUEoDKhw&oe=6A19816B",
   "faviconUrl": "",

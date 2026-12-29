@@ -1,7 +1,7 @@
 export const siteContent = {
   en: {
-    seoTitle: 'Dahab Mural Artist & Egypt Street Art | Sanad',
-    seoDescription: 'Explore murals, custom wall paintings and original art by Sanad in Dahab, South Sinai. Available for projects in Nuweiba, Taba, Sharm el-Sheikh, Saint Catherine and across Egypt, including Cairo, Alexandria, Hurghada and Luxor.',
+    seoTitle: 'Sanad | Mural Artist & Street Art in Dahab, Egypt',
+    seoDescription: 'Mural artist in Dahab painting camps, cafés, hotels and homes across South Sinai. See the work and message Sanad on WhatsApp for a quote.',
     seoKeywords: 'Dahab mural artist, murals Dahab Egypt, mural artist Egypt, street art South Sinai, custom wall painting Egypt, Nuweiba mural, Taba mural, Sharm el-Sheikh artist, Saint Catherine art, Cairo mural artist, Alexandria street art, Hurghada mural, Luxor art, original art Dahab',
     languageName: 'English',
     switchLanguage: 'العربية',
