@@ -60,7 +60,7 @@ const projectCards = published.map(project => {
 const staticHome = `<main class="portfolio-site">
   <section id="portfolio" class="murals-section">
     <h1>Sanad | Mural Artist &amp; Street Art in Dahab, Egypt</h1>
-    <p>Mural artist in Dahab painting camps, cafes, hotels and homes across South Sinai. See the work and message Sanad on WhatsApp for a quote.</p>
+    <p>Sanad is a mural artist in Dahab painting camps, cafés, hotels and homes across South Sinai. Browse mural projects and message Sanad on WhatsApp for a custom wall quote.</p>
     <div class="mural-gallery">${projectCards}</div>
   </section>
 </main>`;

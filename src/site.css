@@ -516,6 +516,7 @@
 .portfolio-site .about-copy h2 { margin: 12px 0 20px; font-size: clamp(43px, 6vw, 68px); font-weight: 800; line-height: .97; letter-spacing: -.08em; }
 .portfolio-site .about-copy p { max-width: 610px; margin: 0 0 14px; color: var(--dim); font-size: 14px; line-height: 1.8; }
 .portfolio-site .about-copy .about-lead { color: var(--text); font-size: 18px; font-weight: 700; line-height: 1.5; }
+  .portfolio-site .about-links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
 
 .portfolio-site .meetups-section { border-block: 2px solid var(--border); background: var(--surface); }
 .portfolio-site .meetup-grid { display: grid; gap: 20px; }

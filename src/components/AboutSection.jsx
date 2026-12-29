@@ -5,7 +5,7 @@ import ResponsiveImage from './ResponsiveImage';
 
 const AboutSection = ({ sectionId = 'about' }) => {
   const { settings } = useSiteSettings();
-  const { content } = useLanguage();
+  const { language, content } = useLanguage();
   const image = settings?.aboutImages?.[0] || settings?.aboutImage || settings?.heroImage;
 
   return (
@@ -31,6 +31,10 @@ const AboutSection = ({ sectionId = 'about' }) => {
         <h2 id="about-title">{content.aboutTitle}</h2>
         <p className="about-lead">{content.aboutLead}</p>
         <p>{content.aboutText}</p>
+        <p className="about-links">
+          <a className="text-link" href="#works">{language === 'ar' ? 'شوف الجداريات' : 'View mural projects'} <span aria-hidden="true">↗</span></a>
+          <a className="text-link" href="#contact">{language === 'ar' ? 'اطلب عرض سعر' : 'Ask for a mural quote'} <span aria-hidden="true">↗</span></a>
+        </p>
       </div>
     </section>
   );
