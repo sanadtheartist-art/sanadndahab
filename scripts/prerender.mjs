@@ -59,8 +59,8 @@ const projectCards = published.map(project => {
 
 const staticHome = `<main class="portfolio-site">
   <section id="portfolio" class="murals-section">
-    <h1>Sanad | Mural Artist &amp; Street Art in Dahab, Egypt</h1>
-    <p>Sanad is a mural artist in Dahab painting camps, cafés, hotels and homes across South Sinai. Browse mural projects and message Sanad on WhatsApp for a custom wall quote.</p>
+    <h1>Sanad | Egyptian Mural Artist in Dahab</h1>
+    <p>Sanad is an Egyptian mural artist based in Dahab, South Sinai. He paints custom walls, murals, and original artwork for homes, cafés, camps, and businesses in Dahab and across Egypt.</p>
     <div class="mural-gallery">${projectCards}</div>
   </section>
 </main>`;
@@ -84,7 +84,7 @@ for (const project of published) {
     <img src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" width="1200" height="900" />
   </main>`;
   let html = fs.readFileSync(indexPath, 'utf8').replace(staticHome, detail);
-  html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)} | Mural Artist &amp; Street Art in Dahab, Egypt</title>`);
+  html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)} | Egyptian Mural Artist in Dahab</title>`);
   fs.writeFileSync(path.join(outDir, 'index.html'), html, 'utf8');
 }
 

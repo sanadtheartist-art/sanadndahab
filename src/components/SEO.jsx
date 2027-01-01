@@ -30,8 +30,8 @@ const SEO = ({ titleOverride, descriptionOverride, imageOverride, typeOverride }
   useEffect(() => {
     if (loading || !settings) return;
 
-    const title = titleOverride || 'Sanad | Mural Artist & Street Art in Dahab, Egypt';
-    const description = descriptionOverride || 'Mural artist in Dahab painting camps, cafés, hotels and homes across South Sinai. See the work and message Sanad on WhatsApp for a quote.';
+    const title = titleOverride || content.seoTitle || 'Sanad | Egyptian Mural Artist in Dahab';
+    const description = descriptionOverride || content.seoDescription || 'Sanad is an Egyptian mural artist based in Dahab, South Sinai. He paints custom walls, murals, and original artwork for homes, cafés, camps, and businesses in Dahab and across Egypt.';
     const baseUrl = (settings.canonicalUrl || window.location.origin).replace(/\/$/, '');
     const currentUrl = `${baseUrl}${window.location.pathname}`;
     document.title = title;
@@ -126,22 +126,35 @@ const SEO = ({ titleOverride, descriptionOverride, imageOverride, typeOverride }
           "jobTitle": settings.jobTitle || 'Mural artist',
           "description": description,
           "knowsLanguage": ['en', 'ar-EG'],
-          "knowsAbout": ['Mural painting', 'Street art', 'Custom wall art', 'Original paintings', 'Dahab', 'South Sinai', 'Egyptian art'],
+          "knowsAbout": [
+            'Mural painting', 'Mural artist in Egypt', 'Street art', 'Custom wall art', 'Original paintings', 'Illustration', 'Dahab', 'South Sinai', 'Egyptian art',
+            'رسام جداريات في دهب ومصر', 'فن الجداريات في دهب',
+            'художник-муралист в Дахабе и Египте', 'роспись стен в Египте',
+            '埃及达哈卜壁画艺术家', '埃及墙体彩绘',
+            'artiste muraliste en Égypte', 'Wandmaler in Ägypten', 'artista muralista in Egitto',
+            'художник-мураліст у Єгипті', 'artista muralista en Egipto'
+          ],
           "sameAs": socialUrls,
-          "url": currentUrl,
+          "url": baseUrl,
+          "@id": `${baseUrl}/#artist`,
         },
         {
           "@type": "ProfessionalService",
-          "name": "Sanad",
+          "@id": `${baseUrl}/#mural-service`,
+          "name": "Sanad | Mural Artist in Dahab",
           "alternateName": "Mahmoud Sanad",
+          "provider": { "@id": `${baseUrl}/#artist` },
           "image": ogImageUrl,
           "description": description,
-          "serviceType": ['Custom murals', 'Street art', 'Original artwork', 'Creative art meetups'],
+          "serviceType": ['Mural painting', 'Custom wall paintings', 'Street art', 'Graffiti', 'Illustration', 'Original artwork commissions'],
           "areaServed": [
             { "@type": "City", "name": "Dahab" },
             { "@type": "City", "name": "Nuweiba" },
             { "@type": "City", "name": "Sharm El Sheikh" },
-            { "@type": "City", "name": "Cairo" }
+            { "@type": "City", "name": "Taba" },
+            { "@type": "City", "name": "Saint Catherine" },
+            { "@type": "AdministrativeArea", "name": "South Sinai, Egypt" },
+            { "@type": "Country", "name": "Egypt" }
           ],
           "address": {
             "@type": "PostalAddress",
