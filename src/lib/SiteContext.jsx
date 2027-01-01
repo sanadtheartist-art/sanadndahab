@@ -3,6 +3,15 @@ import { siteSettings } from '../config/siteSettings';
 
 const SiteContext = createContext();
 
+const normalizeSocialLinks = links => (Array.isArray(links) ? links : [])
+  .map(link => {
+    if (link?.label?.toLowerCase().includes('instagram') && /\/accounts\//i.test(link.url || '')) {
+      return { ...link, url: 'https://www.instagram.com/sanadndahab/' };
+    }
+    return link;
+  })
+  .filter(link => typeof link?.url === 'string' && /^https?:\/\//i.test(link.url));
+
 export const useSiteSettings = () => useContext(SiteContext);
 
 // Mirror the applyTheme() function from the original rfrns/index.html
@@ -87,6 +96,7 @@ export const SiteProvider = ({ children }) => {
           const currentSettings = docSnap.exists()
             ? { ...siteSettings, ...docSnap.data() }
             : { ...siteSettings };
+          currentSettings.socialLinks = normalizeSocialLinks(currentSettings.socialLinks);
           setSettings(currentSettings);
           setLoading(false);
 

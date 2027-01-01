@@ -114,7 +114,7 @@ export const siteSettings = {
   "socialLinks": [
     {
       "label": "Instagram",
-      "url": "https://www.instagram.com/accounts/onetap/?next="
+      "url": "https://www.instagram.com/sanadndahab/"
     },
     {
       "url": "https://www.facebook.com/sanadndahab",
@@ -160,7 +160,7 @@ export const siteSettings = {
   "heroEyebrow": "MURAL ARIST",
   "worksLabel": "Portfolio",
   "worksTitle": "My Projects",
-  "seoDescription": "Sanad is an Egyptian artist and muralist in Dahab, creating custom murals, portraits, canvas paintings, illustrations, and original artwork. Available for art commissions across Egypt.",
+  "seoDescription": "Sanad is a Dahab-based Egyptian artist creating murals, portraits, canvas paintings and custom artwork. Available for commissions in Dahab and across Egypt.",
   "maintenanceMode": false,
   "ogImage": "https://scontent.fcai19-2.fna.fbcdn.net/v/t39.30808-6/631303009_1336487238285052_5126386414330839532_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=Yb2FovF2IJUQ7kNvwHDUQ7m&_nc_oc=AdpesguoTvOSpCTwrtwASQHEugD_NmqSPCZdkp46jB6W-3Yi4NqW4Pb5JvEo_TMtlsA&_nc_zt=23&_nc_ht=scontent.fcai19-2.fna&_nc_gid=KuFDHCPu_1Bw2e0y5Bh9XA&_nc_ss=7b2a8&oh=00_Af6_1Uj9YpQ1UaM_DVckiiXE1me9i-FpBWXGh-bUEoDKhw&oe=6A19816B",
   "faviconUrl": "",

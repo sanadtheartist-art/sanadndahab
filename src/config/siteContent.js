@@ -1,7 +1,7 @@
 export const siteContent = {
   en: {
     seoTitle: 'Sanad | Artist, Muralist & Painter in Dahab, Egypt',
-    seoDescription: 'Sanad is an Egyptian artist and muralist in Dahab, creating custom murals, portraits, canvas paintings, illustrations, and original artwork. Available for art commissions across Egypt.',
+    seoDescription: 'Sanad is a Dahab-based Egyptian artist creating murals, portraits, canvas paintings and custom artwork. Available for commissions in Dahab and across Egypt.',
     seoKeywords: 'artist Dahab Egypt, Egyptian artist, mural artist Egypt, Dahab mural artist, portrait artist Egypt, custom portrait painting, canvas painting Egypt, custom paintings and drawings, illustration, original artwork, street art South Sinai, mural commissions across Egypt',
     languageName: 'English',
     switchLanguage: 'العربية',

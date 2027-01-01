@@ -30,8 +30,8 @@ const SEO = ({ titleOverride, descriptionOverride, imageOverride, typeOverride }
   useEffect(() => {
     if (loading || !settings) return;
 
-    const title = titleOverride || content.seoTitle || 'Sanad | Egyptian Mural Artist in Dahab';
-    const description = descriptionOverride || content.seoDescription || 'Sanad is an Egyptian mural artist based in Dahab, South Sinai. He paints custom walls, murals, and original artwork for homes, cafés, camps, and businesses in Dahab and across Egypt.';
+    const title = titleOverride || content.seoTitle || 'Sanad | Artist, Muralist & Painter in Dahab, Egypt';
+    const description = descriptionOverride || content.seoDescription || 'Sanad is a Dahab-based Egyptian artist creating murals, portraits, canvas paintings and custom artwork. Available for commissions in Dahab and across Egypt.';
     const baseUrl = (settings.canonicalUrl || window.location.origin).replace(/\/$/, '');
     const currentUrl = `${baseUrl}${window.location.pathname}`;
     document.title = title;
@@ -109,7 +109,10 @@ const SEO = ({ titleOverride, descriptionOverride, imageOverride, typeOverride }
     const whatsappUrl = settings.socialLinks?.find(link => link.label?.toLowerCase().includes('whatsapp'))?.url || '';
     const phone = whatsappUrl.match(/wa\.me\/(\d+)/i)?.[1];
     const socialUrls = Array.isArray(settings.socialLinks)
-      ? settings.socialLinks.map(link => link.url).filter(Boolean)
+      ? settings.socialLinks
+        .filter(link => /instagram|facebook|tiktok|youtube|behance|artstation|pinterest|linkedin|threads/i.test(link.label || ''))
+        .map(link => link.url)
+        .filter(Boolean)
       : [];
     const json = {
       "@context": "https://schema.org",
@@ -127,24 +130,16 @@ const SEO = ({ titleOverride, descriptionOverride, imageOverride, typeOverride }
           "description": description,
           "knowsLanguage": ['en', 'ar-EG'],
           "knowsAbout": [
-            'Artist in Egypt', 'Mural artist in Egypt', 'Mural painting', 'Street art', 'Portrait painting', 'Portrait artist', 'Canvas painting', 'Custom paintings', 'Illustration', 'Original artwork', 'Dahab', 'South Sinai', 'Egyptian art',
-            'فنان ورسام جداريات في دهب ومصر', 'رسام بورتريه ولوحات في مصر', 'لوحات كانفس حسب الطلب',
-            'художник в Египте', 'художник-муралист в Дахабе', 'портреты и картины на заказ',
-            '埃及艺术家', '埃及达哈卜壁画艺术家', '定制肖像画和油画',
-            'artiste en Égypte', 'artiste muraliste en Égypte', 'portraits et peintures sur toile',
-            'Künstler in Ägypten', 'Wandmaler in Ägypten', 'Porträts und Leinwandbilder',
-            'artista in Egitto', 'artista muralista in Egitto', 'ritratti e dipinti su tela',
-            'художник у Єгипті', 'художник-мураліст у Єгипті', 'портрети та картини на полотні',
-            'artista en Egipto', 'artista muralista en Egipto', 'retratos y pinturas sobre lienzo'
+            'Artist in Egypt', 'Mural artist in Egypt', 'Mural painting', 'Street art', 'Portrait painting', 'Portrait artist', 'Canvas painting', 'Custom paintings', 'Illustration', 'Original artwork', 'Dahab', 'South Sinai', 'Egyptian art'
           ],
-          "sameAs": socialUrls,
+          "sameAs": [...new Set([...socialUrls, 'https://dailydahab.com/listing/mural-artist/'])],
           "url": baseUrl,
           "@id": `${baseUrl}/#artist`,
         },
         {
           "@type": "ProfessionalService",
           "@id": `${baseUrl}/#mural-service`,
-          "name": "Sanad | Mural Artist in Dahab",
+          "name": "Sanad | Artist, Muralist & Painter in Dahab",
           "alternateName": "Mahmoud Sanad",
           "provider": { "@id": `${baseUrl}/#artist` },
           "image": ogImageUrl,

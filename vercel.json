@@ -28,18 +28,18 @@
   ],
   "redirects": [
     {
-      "source": "/(.*)",
-      "has": [{ "type": "host", "value": "www.sanadndahab.com" }],
-      "destination": "https://sanadndahab.com/$1",
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www\\.sanadndahab\\.com" }],
+      "destination": "https://sanadndahab.com/:path*",
       "permanent": true
     }
   ],
   "routes": [
     { "handle": "filesystem" },
     { "src": "^/$", "dest": "/index.html" },
-    { "src": "^/(admin|blog|ar)$", "dest": "/index.html" },
     { "src": "^/blog/[^/]+$", "dest": "/index.html" },
-    { "src": "^/(project|artwork|section)/[^/]+$", "dest": "/index.html" },
+    { "src": "^/(project|artwork|meetup)/[^/]+$", "dest": "/index.html" },
+    { "src": "^/section/[^/]+$", "dest": "/index.html" },
     { "src": "/.*", "dest": "/404.html", "status": 404 }
   ]
 }

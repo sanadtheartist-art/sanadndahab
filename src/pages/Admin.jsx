@@ -57,7 +57,7 @@ const Admin = () => {
     document.title = 'Portfolio Studio';
     return () => {
       meta.content = 'index, follow, max-image-preview:large';
-      document.title = 'Sanad | Mural Artist & Street Art in Dahab, Egypt';
+      document.title = 'Sanad | Artist, Muralist & Painter in Dahab, Egypt';
     };
   }, []);
 
