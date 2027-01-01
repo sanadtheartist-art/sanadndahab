@@ -123,16 +123,19 @@ const SEO = ({ titleOverride, descriptionOverride, imageOverride, typeOverride }
         {
           "@type": "Person",
           "name": 'Sanad',
-          "jobTitle": settings.jobTitle || 'Mural artist',
+          "jobTitle": 'Artist, muralist, painter, portrait artist, and illustrator',
           "description": description,
           "knowsLanguage": ['en', 'ar-EG'],
           "knowsAbout": [
-            'Mural painting', 'Mural artist in Egypt', 'Street art', 'Custom wall art', 'Original paintings', 'Illustration', 'Dahab', 'South Sinai', 'Egyptian art',
-            'رسام جداريات في دهب ومصر', 'فن الجداريات في دهب',
-            'художник-муралист в Дахабе и Египте', 'роспись стен в Египте',
-            '埃及达哈卜壁画艺术家', '埃及墙体彩绘',
-            'artiste muraliste en Égypte', 'Wandmaler in Ägypten', 'artista muralista in Egitto',
-            'художник-мураліст у Єгипті', 'artista muralista en Egipto'
+            'Artist in Egypt', 'Mural artist in Egypt', 'Mural painting', 'Street art', 'Portrait painting', 'Portrait artist', 'Canvas painting', 'Custom paintings', 'Illustration', 'Original artwork', 'Dahab', 'South Sinai', 'Egyptian art',
+            'فنان ورسام جداريات في دهب ومصر', 'رسام بورتريه ولوحات في مصر', 'لوحات كانفس حسب الطلب',
+            'художник в Египте', 'художник-муралист в Дахабе', 'портреты и картины на заказ',
+            '埃及艺术家', '埃及达哈卜壁画艺术家', '定制肖像画和油画',
+            'artiste en Égypte', 'artiste muraliste en Égypte', 'portraits et peintures sur toile',
+            'Künstler in Ägypten', 'Wandmaler in Ägypten', 'Porträts und Leinwandbilder',
+            'artista in Egitto', 'artista muralista in Egitto', 'ritratti e dipinti su tela',
+            'художник у Єгипті', 'художник-мураліст у Єгипті', 'портрети та картини на полотні',
+            'artista en Egipto', 'artista muralista en Egipto', 'retratos y pinturas sobre lienzo'
           ],
           "sameAs": socialUrls,
           "url": baseUrl,
@@ -146,7 +149,7 @@ const SEO = ({ titleOverride, descriptionOverride, imageOverride, typeOverride }
           "provider": { "@id": `${baseUrl}/#artist` },
           "image": ogImageUrl,
           "description": description,
-          "serviceType": ['Mural painting', 'Custom wall paintings', 'Street art', 'Graffiti', 'Illustration', 'Original artwork commissions'],
+          "serviceType": ['Mural painting', 'Custom wall paintings', 'Street art', 'Graffiti', 'Portrait painting', 'Canvas painting', 'Custom paintings and drawings', 'Illustration', 'Original artwork commissions'],
           "areaServed": [
             { "@type": "City", "name": "Dahab" },
             { "@type": "City", "name": "Nuweiba" },
